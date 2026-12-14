@@ -7,9 +7,10 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react'
-import { useRef, type FocusEvent } from 'react'
+import { useRef, useState, type FocusEvent } from 'react'
 import { site } from '../content/site'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
+import { isCompactViewport } from '../lib/device'
 import { journeyProgress, stageRanges } from '../lib/journey'
 import { NeuralField } from './NeuralField'
 import { HeroBackground } from './HeroBackground'
@@ -55,9 +56,16 @@ function JourneyHero() {
   const haze = useTransform(p, [0.45, 0.7], [0, 1])
   const cue = useTransform(p, [0, 0.04], [1, 0])
 
+  // Phones: the field sits behind the wordmark and fades out above the intro
+  // text; the fade lifts as the intro dissolves, so later stages show in full.
+  const [compact] = useState(isCompactViewport)
+  const fadeStart = useTransform(p, [0, 0.15], [32, 100])
+  const fadeEnd = useTransform(p, [0, 0.15], [55, 130])
+  const fieldMask = useMotionTemplate`linear-gradient(to bottom, black ${fadeStart}%, transparent ${fadeEnd}%)`
+
 
   return (
-    <section ref={ref} id="top" aria-labelledby="hero-title" className="relative h-[420svh]">
+    <section ref={ref} id="top" aria-labelledby="hero-title" className="relative h-[320svh] sm:h-[420svh]">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <HeroBackground />
 
@@ -89,14 +97,21 @@ function JourneyHero() {
           />
         </motion.div>
 
+        {/* Dimmer on phones, where the field sits right behind the text. The
+            outer div holds that opacity; the inner one runs the fade-in. */}
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-55 sm:opacity-100"
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.8, ease }}
+          className="pointer-events-none absolute inset-0 opacity-70 sm:opacity-100"
+          style={compact ? { maskImage: fieldMask, WebkitMaskImage: fieldMask } : undefined}
         >
-          <NeuralField />
+          <motion.div
+            className="absolute inset-0"
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.8, ease }}
+          >
+            <NeuralField />
+          </motion.div>
         </motion.div>
 
         {/* Intro */}
@@ -105,6 +120,11 @@ function JourneyHero() {
           className="absolute inset-0 flex items-center justify-center px-6 pb-16 pt-24"
           onFocus={showIntroOnFocus}
         >
+          {/* Phones: a soft dark pool behind the text keeps it readable over the field. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-[18%] bottom-[12%] bg-[radial-gradient(ellipse_at_center,rgb(8_7_10/0.82),rgb(8_7_10/0.5)_45%,transparent_72%)] sm:hidden"
+          />
           <IntroContent tracking={tracking} />
         </motion.div>
 
@@ -119,7 +139,7 @@ function JourneyHero() {
           href="#about"
           style={{ opacity: cue }}
           onFocus={showIntroOnFocus}
-          className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 text-fg-subtle transition-colors hover:text-fg sm:flex"
+          className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 text-fg-subtle transition-colors hover:text-fg sm:bottom-8"
           aria-label="Skip to About section"
         >
           <span className="eyebrow">Scroll</span>
@@ -209,20 +229,29 @@ function IntroContent({ tracking }: { tracking?: MotionValue<string> }) {
 
       <motion.p
         {...rise(0.6)}
-        className="mt-6 max-w-lg leading-relaxed text-fg-muted text-pretty [text-shadow:0_1px_20px_rgb(8_7_10/0.9)]"
+        className="mt-6 max-w-[21rem] text-[0.95rem] leading-relaxed text-fg-muted text-pretty [text-shadow:0_1px_20px_rgb(8_7_10/0.9)] sm:max-w-lg sm:text-base"
       >
         {hero.intro}
       </motion.p>
 
-      <motion.div {...rise(0.75)} className="mt-10 flex flex-wrap items-center justify-center gap-3">
+      <motion.div
+        {...rise(0.75)}
+        className="mt-9 grid w-full max-w-sm grid-cols-2 gap-3 sm:mt-10 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center"
+      >
         <Magnetic>
-          <a href="#projects" className="btn-ember bg-ink-950/40 backdrop-blur-sm">
+          <a
+            href="#projects"
+            className="btn-ember w-full justify-center bg-ink-950/40 backdrop-blur-sm max-sm:gap-2 max-sm:px-3 max-sm:tracking-[0.14em]"
+          >
             <span className="ember-dot" aria-hidden="true" />
             View Projects
           </a>
         </Magnetic>
         <Magnetic>
-          <a href="#contact" className="btn-line bg-ink-950/40 backdrop-blur-sm">
+          <a
+            href="#contact"
+            className="btn-line w-full justify-center bg-ink-950/40 backdrop-blur-sm max-sm:gap-2 max-sm:px-3 max-sm:tracking-[0.14em]"
+          >
             Contact Me
             <ArrowUpRight className="size-3.5" />
           </a>

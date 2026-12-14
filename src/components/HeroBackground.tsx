@@ -72,7 +72,8 @@ export function HeroBackground() {
       />
       {/* Ember glow, low left */}
       <div
-        className="absolute -left-[12%] top-[48%] h-[48%] w-[30%] rounded-[50%]"
+        // Hidden on phones, where it reads as a smudge on the left edge.
+        className="absolute -left-[12%] top-[48%] hidden h-[48%] w-[30%] rounded-[50%] sm:block"
         style={{ background: 'radial-gradient(closest-side, rgb(224 121 79 / 0.2), transparent 75%)' }}
       />
 

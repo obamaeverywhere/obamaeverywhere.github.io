@@ -6,7 +6,7 @@ import { site } from '../content/site'
  * palette, returning to full colour on hover. Renders nothing if no image is
  * configured or the file can't be loaded.
  */
-export function Portrait() {
+export function Portrait({ className = 'mb-10' }: { className?: string }) {
   const { portrait, fullName, education } = site
   const [failed, setFailed] = useState(false)
   // Files in public/ are served under the deploy base path (e.g. /Maheer/).
@@ -14,7 +14,7 @@ export function Portrait() {
   if (!src || failed) return null
 
   return (
-    <figure className="group relative mb-10 overflow-hidden rounded-2xl border border-line bg-ink-900">
+    <figure className={`group relative overflow-hidden rounded-2xl border border-line bg-ink-900 ${className}`}>
       <img
         src={src}
         alt={portrait.alt}
@@ -23,7 +23,7 @@ export function Portrait() {
         loading="lazy"
         decoding="async"
         onError={() => setFailed(true)}
-        className="aspect-[4/5] w-full object-cover object-[50%_20%] [filter:grayscale(0.35)_contrast(1.04)_brightness(0.92)] transition-[filter,transform] duration-700 ease-aura group-hover:scale-[1.02] group-hover:[filter:none]"
+        className="aspect-[4/5] w-full object-cover object-[50%_20%] transition-[filter,transform] duration-700 ease-aura pointer-fine:[filter:grayscale(0.35)_contrast(1.04)_brightness(0.92)] pointer-fine:group-hover:scale-[1.02] pointer-fine:group-hover:[filter:none]"
       />
       {/* Fade into the page and carry a mono caption, like the rest of the UI. */}
       <div

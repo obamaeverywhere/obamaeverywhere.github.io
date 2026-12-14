@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { projects, type Project } from '../content/projects'
+import { isCompactViewport } from '../lib/device'
 import { supportsWebGL } from '../lib/webgl'
 import { EffectBoundary } from './EffectBoundary'
 import { Reveal } from './Reveal'
@@ -29,7 +30,11 @@ const items = projects.map((p) => ({
  */
 export function ProjectReel({ onOpen }: { onOpen: (project: Project) => void }) {
   const [webgl] = useState(() => supportsWebGL())
+  // Not shown on phones: it repeats the project list right above it, and the
+  // strip is too narrow to read well (this also skips its WebGL there).
+  const [compact] = useState(isCompactViewport)
   const fallback = <StaticReel onOpen={onOpen} />
+  if (compact) return null
 
   return (
     <Reveal className="mt-24">
@@ -43,7 +48,7 @@ export function ProjectReel({ onOpen }: { onOpen: (project: Project) => void }) 
       {!webgl ? (
         fallback
       ) : (
-        <div className="relative mt-6 h-[22rem] sm:h-[28rem]">
+        <div className="relative mt-6 h-[28rem]">
           <EffectBoundary fallback={fallback}>
             <Suspense fallback={<div className="h-full w-full" aria-hidden="true" />}>
               <FlexCarousel

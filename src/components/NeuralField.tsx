@@ -226,8 +226,9 @@ export function NeuralField({ className = '' }: { className?: string }) {
 
       const narrow = w < 640
       const cx = w / 2
-      const cy = h * (narrow ? 0.34 : 0.45)
-      const R = (narrow ? Math.min(w * 0.42, h * 0.24) : Math.min(w * 0.3, h * 0.34)) * (1 + exit * 1.8)
+      // Phones: higher and smaller, behind the wordmark rather than the text.
+      const cy = h * (narrow ? 0.3 : 0.45)
+      const R = (narrow ? Math.min(w * 0.4, h * 0.2) : Math.min(w * 0.3, h * 0.34)) * (1 + exit * 1.8)
       const cam = 4
 
       const ry = t * 0.09 + pt.x * 0.45

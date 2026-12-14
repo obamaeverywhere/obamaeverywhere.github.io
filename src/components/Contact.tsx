@@ -2,6 +2,7 @@ import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { site } from '../content/site'
 import { GitHubIcon, LinkedInIcon } from './Icons'
+import { isCoarsePointer, isCompactViewport } from '../lib/device'
 import { EffectBoundary } from './EffectBoundary'
 import { LinkOrPlaceholder } from './LinkOrPlaceholder'
 import { Reveal } from './Reveal'
@@ -12,29 +13,36 @@ const Heatwave = lazy(() => import('./reactbits/Heatwave'))
 
 export function Contact() {
   const { contact, links } = site
+  const [compact] = useState(isCompactViewport)
+  const [coarse] = useState(isCoarsePointer)
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden py-28 sm:py-40">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         {/* Heat rising from the bottom edge, warming around the cursor. */}
-        <EffectBoundary>
-          <Suspense fallback={null}>
-            <Heatwave
-              source="bottom"
-              colors={['#2a1f5c', '#5b6fd6', '#8c7ad9', '#e0794f', '#f2b48c']}
-              spacing={1.15}
-              spread={1.6}
-              heat={0.9}
-              fill={0.2}
-              haze={0.3}
-              grain={0.15}
-              fade={0.4}
-              opacity={0.4}
-              mouseStrength={0.8}
-              className="absolute inset-0"
-            />
-          </Suspense>
-        </EffectBoundary>
+        {/* Phones keep just the soft horizon glow below; the arcs crowd the text there. */}
+        {!compact && (
+          <EffectBoundary>
+            <Suspense fallback={null}>
+              <Heatwave
+                source="bottom"
+                colors={['#2a1f5c', '#5b6fd6', '#8c7ad9', '#e0794f', '#f2b48c']}
+                spacing={1.15}
+                spread={1.6}
+                heat={0.9}
+                fill={0.2}
+                haze={0.3}
+                grain={0.15}
+                fade={0.4}
+                // Render at 1x on touch devices (tablets).
+                opacity={0.4}
+                dpr={coarse ? 1 : undefined}
+                mouseStrength={0.8}
+                className="absolute inset-0"
+              />
+            </Suspense>
+          </EffectBoundary>
+        )}
         {/* Aurora horizon */}
         <div
           className="aurora-b absolute -bottom-1/3 left-1/2 h-[80%] w-[120%] -translate-x-1/2 rounded-[50%]"

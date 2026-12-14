@@ -15,6 +15,11 @@ export function About() {
         <div className="lg:col-span-7">
           <SectionHeading index="01" label="About" title={about.heading} id="about-title" />
 
+          {/* Phones and tablets: the photo comes right after the heading instead of after all the text. */}
+          <Reveal className="mx-auto mt-10 max-w-sm lg:hidden">
+            <Portrait className="" />
+          </Reveal>
+
           <div className="mt-10 space-y-6 text-lg leading-relaxed text-fg-muted text-pretty">
             {about.paragraphs.map((p, i) => (
               <Reveal key={i} delay={0.05 * i}>
@@ -26,7 +31,7 @@ export function About() {
 
         <aside className="lg:col-span-4 lg:col-start-9 lg:pt-4" aria-label="Portrait and quick facts">
           <Reveal delay={0.1}>
-            <Portrait />
+            <Portrait className="mb-10 hidden lg:block" />
             <dl className="divide-y divide-line border-y border-line">
               <div className="py-6">
                 <dt className="eyebrow">Education</dt>

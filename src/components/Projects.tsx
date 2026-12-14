@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { motion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
 import { projects, projectsHeading, type CoverKind, type Project } from '../content/projects'
 import { ArmCover } from './covers/ArmCover'
@@ -12,6 +12,7 @@ import { ProjectDialog } from './ProjectDialog'
 import { ProjectReel } from './ProjectReel'
 import { Reveal } from './Reveal'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
+import { isCompactViewport } from '../lib/device'
 import { SectionHeading } from './SectionHeading'
 
 const covers: Record<CoverKind, () => ReactNode> = {
@@ -113,16 +114,32 @@ function StackItem({
   progress: MotionValue<number>
   onOpen: () => void
 }) {
-  const reduce = usePrefersReducedMotion()
+  // Phones get a plain list: cards there are nearly a screen tall, so stacking
+  // mostly hides content. The stack (and its scaling) starts at the sm breakpoint.
+  const [compact] = useState(isCompactViewport)
+  const reduce = usePrefersReducedMotion() || compact
   const depth = total - 1 - index // how many cards will end up on top of this one
   const range = [index / total, 1]
   const scale = useTransform(progress, range, [1, 1 - depth * 0.05])
   const dim = useTransform(progress, range, [0, depth * 0.16])
   const last = index === total - 1
+  const ref = useRef<HTMLLIElement>(null)
+
+  // Mark the card as buried once the next card has stacked over it, so its
+  // animated cover stops drawing (see useCanvasLoop).
+  useMotionValueEvent(progress, 'change', () => {
+    const el = ref.current
+    const next = el?.nextElementSibling
+    if (!el || !next) return
+    const covered = next.getBoundingClientRect().top <= el.getBoundingClientRect().top + 64
+    if (el.dataset.covered !== String(covered)) el.dataset.covered = String(covered)
+  })
 
   return (
     <li
-      className={`sticky ${last ? '' : 'mb-[14vh]'}`}
+      ref={ref}
+      data-stack-item
+      className={`sm:sticky ${last ? '' : 'mb-6 sm:mb-[14vh]'}`}
       // Each card pins a little lower than the one before, so the stack's edges peek out.
       style={{ top: `calc(5.5rem + ${index * 1.1}rem)` }}
     >
@@ -148,7 +165,7 @@ function StackCard({ project, featured, onOpen }: { project: Project; featured: 
       aria-labelledby={`${project.id}-title`}
     >
       <div className="grid lg:grid-cols-12">
-        <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-ink-950/60 lg:col-span-7 lg:aspect-auto lg:min-h-[32rem] lg:border-b-0">
+        <div className="relative aspect-[2/1] overflow-hidden border-b border-line bg-ink-950/60 sm:aspect-[16/10] lg:col-span-7 lg:aspect-auto lg:min-h-[32rem] lg:border-b-0">
           {featured && (
             <div
               aria-hidden="true"
@@ -164,7 +181,7 @@ function StackCard({ project, featured, onOpen }: { project: Project; featured: 
           </p>
         </div>
 
-        <div className="relative flex flex-col p-6 sm:p-10 lg:col-span-5 lg:border-l lg:border-line">
+        <div className="relative flex flex-col p-5 sm:p-10 lg:col-span-5 lg:border-l lg:border-line">
           <p className="eyebrow">
             <span className="text-ember">{project.index}</span> · {featured ? 'Flagship project' : 'Project'}
           </p>
@@ -179,7 +196,7 @@ function StackCard({ project, featured, onOpen }: { project: Project; featured: 
             {project.title}
           </h3>
           <p className="mt-4 font-mono text-[0.7rem] tracking-[0.2em] text-fg-muted uppercase">{project.category}</p>
-          <p className="mt-5 leading-relaxed text-fg-muted text-pretty">{project.summary}</p>
+          <p className="mt-4 text-[0.95rem] leading-relaxed text-fg-muted text-pretty sm:mt-5 sm:text-base">{project.summary}</p>
 
           {project.features && (
             <ul className="mt-7 hidden space-y-2.5 border-t border-line pt-6 sm:block">
@@ -192,9 +209,9 @@ function StackCard({ project, featured, onOpen }: { project: Project; featured: 
             </ul>
           )}
 
-          <TechList tech={project.tech} className="mt-7" />
+          <TechList tech={project.tech} className="mt-5 sm:mt-7" />
 
-          <div className="mt-auto flex flex-wrap items-center gap-3 pt-8">
+          <div className="mt-auto flex flex-wrap items-center gap-3 pt-6 sm:pt-8">
             <button type="button" onClick={onOpen} className="btn-ember" aria-haspopup="dialog">
               Project details
               <Plus className="size-4" />
@@ -224,7 +241,8 @@ function RepoLink({ project }: { project: Project }) {
     <LinkOrPlaceholder
       href={project.repo}
       placeholderLabel={`${project.title} repository link coming soon`}
-      className="btn-line"
+      // On phones, skip the "coming soon" placeholder to keep the card compact.
+      className={project.repo ? 'btn-line' : 'btn-line max-sm:hidden'}
     >
       <GitHubIcon className="size-4" />
       {project.repo ? 'Repository' : 'Repo coming soon'}

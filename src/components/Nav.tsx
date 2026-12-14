@@ -9,12 +9,17 @@ import { journeyProgress } from '../lib/journey'
 const ids = navItems.map((n) => n.id)
 const links = navItems.filter((n) => n.id !== 'contact')
 
+/** Pixel-art avatar shown beside the name (public/avatar.webp). */
 function Mark() {
   return (
-    <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2">
-      <path d="M12 2.5 20 7v10l-8 4.5L4 17V7z" />
-      <path d="M12 2.5v19M4 7l16 10M20 7 4 17" opacity="0.45" />
-    </svg>
+    <img
+      src={`${import.meta.env.BASE_URL}avatar.webp`}
+      alt=""
+      width={36}
+      height={36}
+      decoding="async"
+      className="size-9 rounded-full bg-ink-900 object-cover ring-1 ring-line [image-rendering:pixelated]"
+    />
   )
 }
 
@@ -85,7 +90,7 @@ export function Nav() {
           onClick={() => setOpen(false)}
           aria-label={`${site.name}, back to top`}
         >
-          <span className="transition-transform duration-700 ease-aura group-hover:rotate-[60deg]">
+          <span className="transition-transform duration-500 ease-aura group-hover:scale-110">
             <Mark />
           </span>
           <span className="pl-[0.3em] font-display text-[0.95rem] font-semibold tracking-[0.3em] uppercase">

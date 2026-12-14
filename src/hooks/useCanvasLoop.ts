@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { isCoarsePointer, TOUCH_MAX_DPR } from '../lib/device'
 
 type Draw = (ctx: CanvasRenderingContext2D, t: number, w: number, h: number) => void
 
@@ -14,7 +15,7 @@ type Options = {
 /**
  * Runs a requestAnimationFrame loop on a canvas that:
  * - caps DPR,
- * - pauses when the canvas is off-screen or the tab is hidden,
+ * - pauses when the canvas is off-screen, buried in the project stack, or the tab is hidden,
  * - renders one still frame when `still` is true.
  */
 export function useCanvasLoop(draw: Draw, { maxDpr = 1.75, still = false, onResize }: Options = {}) {
@@ -38,9 +39,12 @@ export function useCanvasLoop(draw: Draw, { maxDpr = 1.75, still = false, onResi
     let w = 0
     let h = 0
     const start = performance.now()
+    // Cards in the project stack get data-covered="true" while buried under
+    // later cards; still "on screen" to IntersectionObserver, but not visible.
+    const stackItem = canvas.closest<HTMLElement>('[data-stack-item]')
 
     const frame = (now: number) => {
-      drawRef.current(ctx, (now - start) / 1000, w, h)
+      if (stackItem?.dataset.covered !== 'true') drawRef.current(ctx, (now - start) / 1000, w, h)
       if (!still && visible && !document.hidden) raf = requestAnimationFrame(frame)
     }
 
@@ -55,7 +59,8 @@ export function useCanvasLoop(draw: Draw, { maxDpr = 1.75, still = false, onResi
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
+      // Phones often report DPR 3; drawing at 1.5 looks the same on a moving canvas at a quarter of the cost.
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr, isCoarsePointer() ? TOUCH_MAX_DPR : maxDpr)
       w = rect.width
       h = rect.height
       canvas.width = Math.max(1, Math.round(w * dpr))
