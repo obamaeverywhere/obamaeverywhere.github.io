@@ -8,7 +8,7 @@ export type Project = {
   summary: string
   features?: string[]
   tech: string[]
-  /** Repository URL. `null` renders a "repository link coming soon" placeholder. */
+  /** Repository URL. `null` hides the repository button. */
   repo: string | null
   cover: CoverKind
   featured?: boolean

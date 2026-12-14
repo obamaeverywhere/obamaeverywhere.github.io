@@ -78,15 +78,13 @@ export function ProjectDialog({ project, onClose }: Props) {
           <div className="hairline mt-10" />
 
           <div className="mt-6 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <LinkOrPlaceholder
-              href={project.repo}
-              placeholderLabel={`${project.title} repository link coming soon`}
-              className="btn-line"
-            >
-              <GitHubIcon className="size-4" />
-              {project.repo ? 'View repository' : 'Repo coming soon'}
-              {project.repo && <ArrowUpRight className="size-4" />}
-            </LinkOrPlaceholder>
+            {project.repo && (
+              <LinkOrPlaceholder href={project.repo} placeholderLabel="" className="btn-line">
+                <GitHubIcon className="size-4" />
+                View repository
+                <ArrowUpRight className="size-4" />
+              </LinkOrPlaceholder>
+            )}
             <button
               type="button"
               onClick={() => ref.current?.close()}

@@ -232,16 +232,13 @@ function TechList({ tech, className = '' }: { tech: string[]; className?: string
   )
 }
 
+/** Repository button; nothing is shown for projects without a repo link. */
 function RepoLink({ project }: { project: Project }) {
+  if (!project.repo) return null
   return (
-    <LinkOrPlaceholder
-      href={project.repo}
-      placeholderLabel={`${project.title} repository link coming soon`}
-      // On phones, skip the "coming soon" placeholder to keep the card compact.
-      className={project.repo ? 'btn-line' : 'btn-line max-sm:hidden'}
-    >
+    <LinkOrPlaceholder href={project.repo} placeholderLabel="" className="btn-line">
       <GitHubIcon className="size-4" />
-      {project.repo ? 'Repository' : 'Repo coming soon'}
+      Repository
     </LinkOrPlaceholder>
   )
 }
