@@ -142,6 +142,33 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath()
 }
 
+/**
+ * The vertical band the animation may use, in canvas pixels: from just below
+ * the fixed nav to just above the highest stage label. Null when the stage
+ * statements aren't on the page (reduced-motion hero).
+ */
+function measureBand(canvas: HTMLCanvasElement): { top: number; bottom: number } | null {
+  const labels = document.querySelectorAll<HTMLElement>('#top ol[aria-label="Highlights"] p.eyebrow')
+  if (!labels.length) return null
+  const canvasTop = canvas.getBoundingClientRect().top
+  // Layout position (ignores the stages' scroll transforms): sum offsets up to
+  // the first ancestor that also contains the canvas.
+  let labelTop = Infinity
+  labels.forEach((label) => {
+    let y = 0
+    let el: HTMLElement | null = label
+    while (el && !el.contains(canvas)) {
+      y += el.offsetTop
+      el = el.offsetParent as HTMLElement | null
+    }
+    labelTop = Math.min(labelTop, y)
+  })
+  const nav = document.querySelector('header')
+  const navBottom = nav ? nav.getBoundingClientRect().bottom - canvasTop : 72
+  // The canvas sits at the top of the pinned stage, so stage offsets are canvas offsets.
+  return { top: Math.max(0, navBottom) + 10, bottom: labelTop - 14 }
+}
+
 /* Screen-local coordinates for the code: 1000 wide, 600 tall. */
 const LOCAL_W = 1000
 const LOCAL_H = 600
@@ -164,6 +191,8 @@ const FONT = 46
 export function MachineSystem({ className = '' }: { className?: string }) {
   const reduce = usePrefersReducedMotion()
   const parts = useRef<Part[] | null>(null)
+  // Free band between the nav and the highest stage label, re-measured now and then.
+  const band = useRef({ top: 0, bottom: 0, at: -Infinity, w: 0, h: 0 })
   const pointer = useRef({ x: 0, y: 0, tx: 0, ty: 0 })
 
   useWindowPointer((nx, ny) => {
@@ -182,13 +211,47 @@ export function MachineSystem({ className = '' }: { className?: string }) {
       // because it sits behind the intro text.
       const jp = reduce ? 0.66 : journeyProgress.get()
       const exit = reduce ? 0 : ramp(jp, 0.68, 0.84)
-      const fade = reduce ? 0.4 : 1 - exit
+      let fade = reduce ? 0.4 : 1 - exit
 
       const narrow = w < 640
       // Sits above the stage statements (which are centred), so they stay readable.
       const cx = w / 2
-      const cy = h * (narrow ? 0.27 : 0.285)
-      const R = (narrow ? Math.min(w * 0.28, h * 0.16) : Math.min(w * 0.17, h * 0.19)) * (1 + exit * 1.8)
+      // Default size and place; on short or narrow screens, shrink to fit the
+      // band between the nav and the stage statements so nothing overlaps.
+      const b = band.current
+      if (t - b.at > 0.75 || b.w !== w || b.h !== h) {
+        const m = measureBand(ctx.canvas)
+        b.top = m?.top ?? 0
+        b.bottom = m?.bottom ?? 0
+        b.at = t
+        b.w = w
+        b.h = h
+      }
+      let cy = h * (narrow ? 0.27 : 0.285)
+      let R0 = narrow ? Math.min(w * 0.28, h * 0.16) : Math.min(w * 0.17, h * 0.19)
+      // 1 when it has its own space; lower when it has to sit behind the text.
+      let dim = 1
+      if (!reduce && b.bottom > b.top) {
+        // Projected figure: ~1.0 R above the centre (monitor top) and ~1.05 R
+        // below (keyboard front), i.e. about 2.1 R tall.
+        const nodeRoom = narrow ? 80 : 150
+        const byWidth = (w / 2 - 12 - nodeRoom) / 1.05
+        const minR = narrow ? 70 : 95
+        const fit = (b.bottom - b.top) / 2.1
+        if (fit >= minR) {
+          R0 = Math.min(R0, fit, byWidth)
+          cy = b.top + 1.02 * R0 + Math.max(0, (b.bottom - b.top - 2.1 * R0) / 2)
+        } else {
+          // Too short to fit above the statements (e.g. a short window): keep
+          // it below the nav and let it sit, dimmed, behind the text.
+          const avail = h - 40 - b.top
+          R0 = Math.max(minR * 0.8, Math.min(R0, avail / 2.1, byWidth))
+          cy = b.top + 1.02 * R0 + Math.max(0, (avail - 2.1 * R0) / 2)
+          dim = 0.38
+        }
+      }
+      const R = R0 * (1 + exit * 1.8)
+      fade *= dim
       const cam = 4.2
       const sway = reduce ? 0 : Math.sin(t * 0.3) * 0.06
       const ry = -0.32 + sway + pt.x * 0.25

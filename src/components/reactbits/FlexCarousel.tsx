@@ -460,7 +460,8 @@ const FlexCarousel = ({
       depthTest: false,
       depthWrite: false,
       uniforms: {
-        tMap: { value: new Texture(gl) },
+        // flipY off for the 1x1 placeholder: flipping a non-image upload is deprecated (Firefox warns).
+        tMap: { value: new Texture(gl, { flipY: false }) },
         uRect: { value: [0, 0, 1, 1] },
         uResolution: { value: [1, 1] },
         uSize: { value: [1, 1] },
@@ -559,6 +560,8 @@ const FlexCarousel = ({
 
     const loadSlot = (item: FlexCarouselItem, index: number): Slot => {
       const texture = new Texture(gl, {
+        // Off until the image arrives (see tMap above); turned on just before upload.
+        flipY: false,
         generateMipmaps: true,
         minFilter: gl.LINEAR_MIPMAP_LINEAR,
         magFilter: gl.LINEAR,
@@ -581,6 +584,7 @@ const FlexCarousel = ({
       image.decoding = 'async';
       image.onload = () => {
         if (!alive || !slots.includes(slot)) return;
+        texture.flipY = true;
         texture.image = image;
         texture.update();
         slot.image = [image.naturalWidth || 1, image.naturalHeight || 1];
