@@ -932,8 +932,10 @@ const Lanyard = ({
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    } catch {
-      return undefined;
+    } catch (error) {
+      // Rethrow so a surrounding error boundary can show a fallback instead of
+      // leaving an empty box (e.g. a browser with WebGL 1 but no WebGL 2).
+      throw error instanceof Error ? error : new Error('Lanyard: WebGL renderer unavailable');
     }
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;

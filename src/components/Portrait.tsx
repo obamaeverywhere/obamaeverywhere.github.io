@@ -15,14 +15,16 @@ export function Portrait({ className = 'mb-10' }: { className?: string }) {
   const { portrait, fullName, education } = site
   // Files in public/ are served under the deploy base path (BASE_PATH, '/' by default).
   const src = portrait.src ? `${import.meta.env.BASE_URL}${portrait.src}` : null
-  const [webgl] = useState(() => supportsWebGL())
+  // three.js (r163+) renders with WebGL 2 only, so check for that specifically.
+  const [webgl] = useState(() => supportsWebGL('webgl2'))
+  const [badgeFailed, setBadgeFailed] = useState(false)
   if (!src) return null
 
   const photo = <StaticPhoto src={src} />
   return (
     <figure className={className}>
       {webgl ? (
-        <EffectBoundary fallback={photo}>
+        <EffectBoundary fallback={photo} onError={() => setBadgeFailed(true)}>
           <Badge src={src} />
         </EffectBoundary>
       ) : (
@@ -32,7 +34,7 @@ export function Portrait({ className = 'mb-10' }: { className?: string }) {
         <span className="ember-dot" aria-hidden="true" />
         {fullName} · {education.school}
       </figcaption>
-      {webgl && <p className="eyebrow mt-2 pl-[1.1rem] text-fg-subtle">Drag it, throw it, tap to flip</p>}
+      {webgl && !badgeFailed && <p className="eyebrow mt-2 pl-[1.1rem] text-fg-subtle">Drag it, throw it, tap to flip</p>}
     </figure>
   )
 }
