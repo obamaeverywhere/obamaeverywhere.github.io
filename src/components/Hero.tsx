@@ -12,7 +12,7 @@ import { site } from '../content/site'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { isCompactViewport } from '../lib/device'
 import { journeyProgress, stageRanges } from '../lib/journey'
-import { NeuralField } from './NeuralField'
+import { MachineSystem } from './MachineSystem'
 import { HeroBackground } from './HeroBackground'
 import { GitHubIcon, InstagramIcon, LinkedInIcon } from './Icons'
 import { LinkOrPlaceholder } from './LinkOrPlaceholder'
@@ -110,7 +110,7 @@ function JourneyHero() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.8, ease }}
           >
-            <NeuralField />
+            <MachineSystem />
           </motion.div>
         </motion.div>
 
@@ -295,7 +295,7 @@ function StaticHero() {
       <div className="relative flex min-h-[100svh] items-center justify-center px-6 pb-20 pt-28">
         <HeroBackground />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-55 sm:opacity-100">
-          <NeuralField />
+          <MachineSystem />
         </div>
         <IntroContent />
       </div>

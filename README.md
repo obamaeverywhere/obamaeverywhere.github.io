@@ -50,13 +50,13 @@ Tokens are defined in the `@theme` block of `src/index.css`:
 - **Pinned hero:** the hero (`src/components/Hero.tsx`) is 340svh tall on desktop and 440svh on phones (more finger travel per stage, so a flick can't skip it) with a sticky 100svh stage. Its scroll progress is shared through `src/lib/journey.ts` and drives:
   - the intro dissolving (the wordmark's tracking widens, then blurs);
   - three statements that focus in and out (timing in `stageRanges`);
-  - the neural field morphing from a graph (with BFS pulses) into a galaxy and then a lattice, while stars stream by;
+  - `MachineSystem`: a wireframe computer assembles and powers on, a short program types itself out on its screen, then its lines fly out into a running system (`track → classify → rotate → render`) wired around the machine, with data packets looping through it;
   - the aurora and violet haze.
 - **Content sheet:** the sections after the hero sit in a wrapper with `-mt-[100svh]`, so they slide up over the hero's final frame.
 - **Readout and rail:** the bottom-left readout shows the current journey stage and appears only while the hero is pinned. The section rail appears only at ≥1280px, where the gutter fits it.
 - **Reduced motion:** with `prefers-reduced-motion`, Lenis and pinning are disabled and the statements render as a static row.
 - **Project stack:** the project cards (`ProjectStack` in `src/components/Projects.tsx`) pin below the nav one after another; each card slides over the previous one, which shrinks and dims. Keyboard focus on a covered card scrolls it back into view.
-- **Phones (under 640px):** a shorter hero journey, with the field behind the wordmark and fading out above the text; the project stack with compact cards; a shorter project carousel (vertical swipes on it still scroll the page); heat arcs in a shorter band behind the Contact headline; the portrait (shown unedited) right after the About heading. Canvases draw at 1.5× pixel density on touch devices, and covers buried in the project stack stop drawing.
+- **Phones (under 640px):** a shorter hero journey, with the computer animation above the text; the project stack with compact cards; a shorter project carousel (vertical swipes on it still scroll the page); heat arcs in a shorter band behind the Contact headline; the portrait (shown unedited) right after the About heading. Canvases draw at 1.5× pixel density on touch devices, and covers buried in the project stack stop drawing.
 - **Always starts at the top:** every load and refresh starts at the top of the hero (`src/main.tsx` turns off scroll restoration and drops any `#section` hash).
 
 ## Structure
@@ -65,7 +65,7 @@ Tokens are defined in the `@theme` block of `src/index.css`:
 src/
   content/            typed content (edit here)
   components/
-    Hero, NeuralField pinned scroll journey: wordmark over a graph → galaxy → lattice field (2D canvas)
+    Hero, MachineSystem pinned scroll journey: computer builds itself → code on its screen → running system (2D canvas)
     Nav, Hud          top nav with scroll-spy; HUD readout + section rail (real scroll state)
     About, Portrait, Experience, Projects, ProjectReel, ProjectDialog, Skills, Contact, Footer
     EffectBoundary    keeps a failing WebGL effect from taking the page down
