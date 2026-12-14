@@ -10,6 +10,7 @@ export type SiteLinks = {
   email: string | null
   github: string | null
   linkedin: string | null
+  instagram: string | null
 }
 
 export const site = {
@@ -49,12 +50,14 @@ export const site = {
     email: 'maheer@gotchabd.com',
     github: 'https://github.com/obamaeverywhere',
     linkedin: 'https://www.linkedin.com/in/maheer-tajwar-49a856271/',
+    instagram: 'https://www.instagram.com/_maheer.t_/',
   } satisfies SiteLinks as SiteLinks,
 
   /** Handles shown on the contact buttons instead of the full URLs. */
   handles: {
     github: '@obamaeverywhere',
     linkedin: '@maheer-tajwar',
+    instagram: '@_maheer.t_',
   },
 
   /**

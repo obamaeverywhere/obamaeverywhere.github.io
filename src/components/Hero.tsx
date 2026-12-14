@@ -14,7 +14,7 @@ import { isCompactViewport } from '../lib/device'
 import { journeyProgress, stageRanges } from '../lib/journey'
 import { NeuralField } from './NeuralField'
 import { HeroBackground } from './HeroBackground'
-import { GitHubIcon, LinkedInIcon } from './Icons'
+import { GitHubIcon, InstagramIcon, LinkedInIcon } from './Icons'
 import { LinkOrPlaceholder } from './LinkOrPlaceholder'
 import { Magnetic } from './Magnetic'
 
@@ -274,6 +274,14 @@ function IntroContent({ tracking }: { tracking?: MotionValue<string> }) {
         >
           <LinkedInIcon className="size-[18px]" />
           {links.linkedin && <span className="sr-only">LinkedIn</span>}
+        </LinkOrPlaceholder>
+        <LinkOrPlaceholder
+          href={links.instagram}
+          placeholderLabel="Instagram profile link coming soon"
+          className="grid size-11 place-items-center rounded-full text-fg-subtle transition-colors hover:text-fg"
+        >
+          <InstagramIcon className="size-[18px]" />
+          {links.instagram && <span className="sr-only">Instagram</span>}
         </LinkOrPlaceholder>
       </motion.div>
     </div>

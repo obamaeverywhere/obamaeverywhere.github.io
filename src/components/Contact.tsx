@@ -1,7 +1,7 @@
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { site } from '../content/site'
-import { GitHubIcon, LinkedInIcon } from './Icons'
+import { GitHubIcon, InstagramIcon, LinkedInIcon } from './Icons'
 import { isCoarsePointer, isCompactViewport } from '../lib/device'
 import { EffectBoundary } from './EffectBoundary'
 import { LinkOrPlaceholder } from './LinkOrPlaceholder'
@@ -113,6 +113,12 @@ export function Contact() {
                 value={site.handles.linkedin}
                 href={links.linkedin}
                 icon={<LinkedInIcon className="size-4" />}
+              />
+              <ContactRow
+                label="Instagram"
+                value={site.handles.instagram}
+                href={links.instagram}
+                icon={<InstagramIcon className="size-4" />}
               />
             </ul>
           </Reveal>

@@ -21,7 +21,7 @@ const base = (process.env.SITE_URL || site.url)?.replace(/\/+$/, '') || null
 const abs = (path: string) => (base ? `${base}${path}` : path)
 
 function jsonLd() {
-  const sameAs = [site.links.github, site.links.linkedin].filter(Boolean)
+  const sameAs = [site.links.github, site.links.linkedin, site.links.instagram].filter(Boolean)
   const person = {
     '@type': 'Person',
     '@id': abs('/#person'),
@@ -72,6 +72,7 @@ function shell() {
   const links = [
     link(site.links.github, 'GitHub'),
     link(site.links.linkedin, 'LinkedIn'),
+    link(site.links.instagram, 'Instagram'),
     site.links.email ? link(`mailto:${site.links.email}`, 'Email') : '',
   ]
     .filter(Boolean)
@@ -156,6 +157,7 @@ function llmsTxt() {
     ...[
       site.links.github && `- [GitHub](${site.links.github})`,
       site.links.linkedin && `- [LinkedIn](${site.links.linkedin})`,
+      site.links.instagram && `- [Instagram](${site.links.instagram})`,
       site.links.email && `- Email: ${site.links.email}`,
     ].filter(Boolean),
   ]
