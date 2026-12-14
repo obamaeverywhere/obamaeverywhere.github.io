@@ -65,7 +65,7 @@ function JourneyHero() {
 
 
   return (
-    <section ref={ref} id="top" aria-labelledby="hero-title" className="relative h-[320svh] sm:h-[420svh]">
+    <section ref={ref} id="top" aria-labelledby="hero-title" className="relative h-[440svh] sm:h-[340svh]">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <HeroBackground />
 

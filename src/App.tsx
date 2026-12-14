@@ -20,7 +20,10 @@ function useSmoothScroll(enabled: boolean) {
     if (!enabled) return
     const lenis = new Lenis({
       autoRaf: true,
-      duration: 1.2,
+      // Wheel: a light glide that keeps up with the wheel (a fixed 1.2 s ease
+      // per notch felt sluggish). Touch keeps the phone's native scrolling.
+      lerp: 0.14,
+      wheelMultiplier: 1.1,
       // In-page anchors scroll smoothly; sections' scroll-margin-top keeps them below the fixed nav.
       anchors: true,
       // Let dialogs and the mobile menu scroll natively.

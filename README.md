@@ -47,7 +47,7 @@ Tokens are defined in the `@theme` block of `src/index.css`:
 ## Scroll journey
 
 - **Smooth scrolling:** Lenis provides inertial scrolling, and in-page anchors are handled by Lenis, respecting each section's `scroll-margin-top`.
-- **Pinned hero:** the hero (`src/components/Hero.tsx`) is 420svh tall with a sticky 100svh stage. Its scroll progress is shared through `src/lib/journey.ts` and drives:
+- **Pinned hero:** the hero (`src/components/Hero.tsx`) is 340svh tall on desktop and 440svh on phones (more finger travel per stage, so a flick can't skip it) with a sticky 100svh stage. Its scroll progress is shared through `src/lib/journey.ts` and drives:
   - the intro dissolving (the wordmark's tracking widens, then blurs);
   - three statements that focus in and out (timing in `stageRanges`);
   - the neural field morphing from a graph (with BFS pulses) into a galaxy and then a lattice, while stars stream by;
