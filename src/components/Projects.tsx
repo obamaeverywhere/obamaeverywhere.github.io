@@ -179,7 +179,7 @@ function StackCard({ project, featured, onOpen }: { project: Project; featured: 
 
         <div className="relative flex flex-col p-5 sm:p-10 lg:col-span-5 lg:border-l lg:border-line">
           <p className="eyebrow">
-            <span className="text-ember">{project.index}</span> · {featured ? 'Flagship project' : 'Project'}
+            <span className="text-ember">{project.index}</span> · Project
           </p>
           <h3
             id={`${project.id}-title`}

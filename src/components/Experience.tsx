@@ -19,11 +19,6 @@ export function Experience() {
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
             <SectionHeading index="02" label="Experience" title={experienceHeading} id="experience-title" />
-            <Reveal delay={0.1}>
-              <p className="mt-6 max-w-sm leading-relaxed text-fg-muted">
-                Alongside my degree, I build products end to end, from the first idea to the engineering behind it.
-              </p>
-            </Reveal>
           </div>
         </div>
 
@@ -69,6 +64,18 @@ export function Experience() {
                   <p className="mt-3 font-mono text-[0.75rem] tracking-[0.2em] text-fg-muted uppercase">{item.role}</p>
 
                   <p className="mt-5 max-w-xl leading-relaxed text-fg-muted text-pretty">{item.description}</p>
+
+                  {item.url && (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-1.5 font-mono text-[0.75rem] tracking-[0.12em] text-ember underline-offset-4 hover:underline"
+                    >
+                      {item.url.replace(/^https?:\/\//, '')}
+                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    </a>
+                  )}
 
                   <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2" aria-label={`${item.company} focus areas`}>
                     {item.tags.map((t) => (

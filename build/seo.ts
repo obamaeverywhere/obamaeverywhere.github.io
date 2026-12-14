@@ -39,7 +39,7 @@ function jsonLd() {
       name: site.education.school,
       address: { '@type': 'PostalAddress', addressCountry: site.education.location },
     },
-    worksFor: experience.map((e) => ({ '@type': 'Organization', name: e.company })),
+    worksFor: experience.map((e) => ({ '@type': 'Organization', name: e.company, ...(e.url ? { url: e.url } : {}) })),
     knowsAbout: [
       'Software Engineering',
       'Artificial Intelligence',

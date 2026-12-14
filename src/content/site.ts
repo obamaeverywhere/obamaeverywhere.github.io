@@ -32,7 +32,7 @@ export const site = {
     eyebrow: 'Software · Intelligent systems · Robotics',
     headline: ['Building intelligent systems.', 'Turning ideas into reality.'],
     intro:
-      "I'm Maheer Tajwar, a Computer Science undergraduate passionate about software engineering, artificial intelligence, robotics, and building technology-driven products.",
+      "I'm Maheer Tajwar, a Computer Science student at BRAC University. I build software, robotics projects and products.",
   },
 
   /**
@@ -84,7 +84,7 @@ export const site = {
 
   contact: {
     headline: ['Have an interesting idea?', "Let's build something."],
-    text: "I'm always interested in interesting technical challenges, collaborative projects, and opportunities to build meaningful products.",
+    text: 'Open to collaborative projects and interesting technical challenges.',
   },
 }
 
