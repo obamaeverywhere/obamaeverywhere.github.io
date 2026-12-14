@@ -31,7 +31,7 @@ Any link set to `null` renders as a clearly labelled, non-clickable "coming soon
 
 ## Portrait
 
-The About section shows `src/assets/portrait.webp`. To change it, replace that file (any `portrait.jpg`, `.jpeg`, `.png` or `.webp` in `src/assets/` is picked up at build time). A 4:5 crop about 1000px tall works best.
+The About section prints `public/maheer-tajwar.webp` on a 3D badge hanging from a lanyard (drag, throw or tap to flip; the back shows `public/avatar.webp`). To change the photo, replace that file and update `portrait.width`/`height` in `src/content/site.ts`; a landscape photo around 1000px wide fits the badge best. Without WebGL the plain photo is shown instead.
 
 ## Design system
 
@@ -88,6 +88,7 @@ Vendored from [React Bits](https://reactbits.dev) into `src/components/reactbits
 | ClickSpark | Small ember sparks on click, across the page content |
 | FlexCarousel | "Project index" strip under the project cards; selecting a cover opens its details. WebGL via `ogl`, lazy-loaded, with a plain image row when WebGL is unavailable |
 | Heatwave | Warm arcs rising behind the Contact section, reacting to the cursor. WebGL2, lazy-loaded |
+| Lanyard | The portrait as a 3D badge on a swinging strap, in About (desktop and phones). three.js, loaded only when About is near the screen |
 
 The carousel images in `public/covers/` are stills of the site's own cover illustrations.
 
