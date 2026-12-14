@@ -7,12 +7,13 @@ import { Reveal } from './Reveal'
 /** React Bits FlexCarousel (WebGL via ogl), loaded only when this section renders. */
 const FlexCarousel = lazy(() => import('./reactbits/FlexCarousel'))
 
-/** Stills of the site's own project cover illustrations, in public/covers. */
+/** Stills of the site's own project cover illustrations, in public/covers (respecting the deploy base path). */
+const covers = `${import.meta.env.BASE_URL}covers/`
 const coverImage: Record<string, string> = {
-  cosmos: '/covers/cosmos.webp',
-  'robotic-arm': '/covers/arm.webp',
-  'arduino-ros2': '/covers/serial.webp',
-  'mars-outpost': '/covers/mars.webp',
+  cosmos: `${covers}cosmos.webp`,
+  'robotic-arm': `${covers}arm.webp`,
+  'arduino-ros2': `${covers}serial.webp`,
+  'mars-outpost': `${covers}mars.webp`,
 }
 
 const items = projects.map((p) => ({

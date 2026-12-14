@@ -17,8 +17,8 @@ export const site = {
   name: 'Maheer',
   /** Full name, used in visible text, the page title and search metadata. */
   fullName: 'Maheer Tajwar',
-  /** Public URL once deployed, e.g. "https://maheer.dev". Used for canonical/OG tags. */
-  url: null as string | null,
+  /** Public URL of the deployed site (no trailing slash). Used for canonical/OG tags and the sitemap. */
+  url: 'https://obamaeverywhere.github.io/Maheer' as string | null,
 
   roles: [
     'Computer Science Undergraduate',

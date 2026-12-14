@@ -35,5 +35,8 @@ function contentSecurityPolicy(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Path the site is served from. GitHub Pages project sites live under
+  // /<repo>/, so the deploy workflow sets BASE_PATH=/Maheer/.
+  base: process.env.BASE_PATH || '/',
   plugins: [react(), tailwindcss(), seo(), contentSecurityPolicy()],
 })
