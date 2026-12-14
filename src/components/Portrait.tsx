@@ -13,7 +13,7 @@ const Lanyard = lazy(() => import('./reactbits/Lanyard'))
  */
 export function Portrait({ className = 'mb-10' }: { className?: string }) {
   const { portrait, fullName, education } = site
-  // Files in public/ are served under the deploy base path (e.g. /Maheer/).
+  // Files in public/ are served under the deploy base path (BASE_PATH, '/' by default).
   const src = portrait.src ? `${import.meta.env.BASE_URL}${portrait.src}` : null
   const [webgl] = useState(() => supportsWebGL())
   if (!src) return null

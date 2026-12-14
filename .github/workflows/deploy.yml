@@ -26,10 +26,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # User site (repo named <user>.github.io): served from the domain root,
+      # so the default base path '/' applies.
       - run: npm run build
-        env:
-          # Project site: served from https://obamaeverywhere.github.io/Maheer/
-          BASE_PATH: /${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
