@@ -30,7 +30,7 @@ function jsonLd() {
     givenName: site.name,
     familyName: site.fullName.split(' ').slice(1).join(' '),
     ...(base ? { url: `${base}/` } : {}),
-    ...(base ? { image: `${base}/og.png` } : {}),
+    ...(base && site.portrait.src ? { image: `${base}/${site.portrait.src}` } : {}),
     jobTitle: site.roles.slice(1, 3).join(', '),
     description: site.hero.intro.replace(/^I'm [^,]+, /, `${site.fullName} is `),
     ...(site.links.email ? { email: `mailto:${site.links.email}` } : {}),
@@ -91,13 +91,23 @@ export function seo(): Plugin {
       html = html.replace('<div id="root"></div>', `<div id="root">\n      ${shell()}\n    </div>`)
       if (base) {
         html = html
-          .replace(/(property="og:image" content=")\/og\.png/, `$1${base}/og.png`)
-          .replace(/(name="twitter:image" content=")\/og\.png/, `$1${base}/og.png`)
+          // Share images must be absolute URLs. Vite may already have prefixed the base path.
+          .replace(/(property="og:image" content=")[^"]*og\.png/, `$1${base}/og.png`)
+          .replace(/(name="twitter:image" content=")[^"]*og\.png/, `$1${base}/og.png`)
       }
       return {
         html,
         tags: [
           { tag: 'script', attrs: { type: 'application/ld+json' }, children: jsonLd(), injectTo: 'head' },
+          ...(site.googleSiteVerification
+            ? [
+                {
+                  tag: 'meta',
+                  attrs: { name: 'google-site-verification', content: site.googleSiteVerification },
+                  injectTo: 'head' as const,
+                },
+              ]
+            : []),
           ...(base
             ? [
                 { tag: 'link', attrs: { rel: 'canonical', href: `${base}/` }, injectTo: 'head' as const },

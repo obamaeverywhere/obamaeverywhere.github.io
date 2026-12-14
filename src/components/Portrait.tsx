@@ -6,19 +6,11 @@ import { site } from '../content/site'
  * palette, returning to full colour on hover. Renders nothing if no image is
  * configured or the file can't be loaded.
  */
-/** Any src/assets/portrait.* file, resolved by Vite at build time (empty if none). */
-const bundled = Object.values(
-  import.meta.glob<string>('../assets/portrait.{jpg,jpeg,png,webp,avif}', {
-    eager: true,
-    import: 'default',
-    query: '?url',
-  }),
-)
-
 export function Portrait() {
   const { portrait, fullName, education } = site
   const [failed, setFailed] = useState(false)
-  const src = portrait.src ?? bundled[0] ?? null
+  // Files in public/ are served under the deploy base path (e.g. /Maheer/).
+  const src = portrait.src ? `${import.meta.env.BASE_URL}${portrait.src}` : null
   if (!src || failed) return null
 
   return (

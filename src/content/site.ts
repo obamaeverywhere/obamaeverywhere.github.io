@@ -58,14 +58,20 @@ export const site = {
   },
 
   /**
-   * Portrait shown in the About section. Easiest: save the photo as
-   * src/assets/portrait.jpg (or .jpeg/.png/.webp) and it is picked up at build
-   * time. Alternatively put it in /public and set `src` to its path.
+   * Portrait shown in the About section and used as the profile image in
+   * search metadata. A file in public/, without a leading slash. The
+   * descriptive file name helps image search.
    */
   portrait: {
-    src: null as string | null, // e.g. '/maheer.webp' once the photo is in public/
+    src: 'maheer-tajwar.webp' as string | null,
     alt: 'Portrait of Maheer Tajwar',
   },
+
+  /**
+   * Google Search Console "HTML tag" verification code: just the content value,
+   * e.g. 'AbC123...'. Leave null until you have one.
+   */
+  googleSiteVerification: null as string | null,
 
   education: {
     degree: 'BSc in Computer Science and Engineering',
