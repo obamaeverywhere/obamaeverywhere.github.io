@@ -32,7 +32,7 @@ export const projects: Project[] = [
       'Interactive particle manipulation',
     ],
     tech: ['Python', 'OpenCV', 'JavaScript', 'Vite', 'WebSockets', 'Shader-based rendering'],
-    repo: null,
+    repo: 'https://github.com/obamaeverywhere/COSMOS',
     cover: 'galaxy',
     featured: true,
   },
