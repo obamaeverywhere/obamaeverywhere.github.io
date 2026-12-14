@@ -1,5 +1,6 @@
-import { ArrowUpRight, Plus } from 'lucide-react'
-import { useState, type PointerEvent, type ReactNode } from 'react'
+import { Plus } from 'lucide-react'
+import { motion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
 import { projects, projectsHeading, type CoverKind, type Project } from '../content/projects'
 import { ArmCover } from './covers/ArmCover'
 import { GalaxyCover } from './covers/GalaxyCover'
@@ -10,6 +11,7 @@ import { LinkOrPlaceholder } from './LinkOrPlaceholder'
 import { ProjectDialog } from './ProjectDialog'
 import { ProjectReel } from './ProjectReel'
 import { Reveal } from './Reveal'
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { SectionHeading } from './SectionHeading'
 
 const covers: Record<CoverKind, () => ReactNode> = {
@@ -28,7 +30,6 @@ function trackSpotlight(e: PointerEvent<HTMLElement>) {
 
 export function Projects() {
   const [open, setOpen] = useState<Project | null>(null)
-  const [featured, ...rest] = projects
 
   return (
     <section id="projects" aria-labelledby="projects-title" className="relative py-24 sm:py-32">
@@ -43,21 +44,7 @@ export function Projects() {
           </Reveal>
         </div>
 
-        <Reveal className="mt-16">
-          <FeaturedProject project={featured} onOpen={() => setOpen(featured)} />
-        </Reveal>
-
-        <div className="mt-6 grid gap-6 md:grid-cols-12">
-          {rest.map((p, i) => (
-            <Reveal
-              key={p.id}
-              delay={0.06 * i}
-              className={i === 2 ? 'md:col-span-12' : i === 0 ? 'md:col-span-7' : 'md:col-span-5'}
-            >
-              <ProjectCard project={p} wide={i === 2} onOpen={() => setOpen(p)} />
-            </Reveal>
-          ))}
-        </div>
+        <ProjectStack onOpen={setOpen} />
 
         <ProjectReel onOpen={setOpen} />
       </div>
@@ -67,43 +54,135 @@ export function Projects() {
   )
 }
 
-function FeaturedProject({ project, onOpen }: { project: Project; onOpen: () => void }) {
+/**
+ * Stacking cards: each project pins just below the nav while the next one
+ * slides up over it; the covered cards shrink and dim a little. Under reduced
+ * motion the cards still stack, without the scaling.
+ */
+function ProjectStack({ onOpen }: { onOpen: (project: Project) => void }) {
+  const ref = useRef<HTMLOListElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+
+  return (
+    <ol ref={ref} className="mt-16" onFocus={revealFocusedCard}>
+      {projects.map((p, i) => (
+        <StackItem
+          key={p.id}
+          project={p}
+          index={i}
+          total={projects.length}
+          progress={scrollYProgress}
+          onOpen={() => onOpen(p)}
+        />
+      ))}
+    </ol>
+  )
+}
+
+/**
+ * Keyboard focus can land on a card that later cards are stacked over. Scroll
+ * back to where that card first pins, which leaves it fully uncovered.
+ */
+function revealFocusedCard(e: FocusEvent<HTMLOListElement>) {
+  const target = e.target as HTMLElement
+  if (!target.matches(':focus-visible')) return
+  const list = e.currentTarget
+  const item = target.closest('li')
+  if (!item || item.parentElement !== list) return
+  const items = [...list.children] as HTMLElement[]
+  const index = items.indexOf(item)
+  // Natural (unpinned) position: list top plus the height and margin of each earlier card.
+  let y = list.getBoundingClientRect().top + window.scrollY
+  for (const el of items.slice(0, index)) y += el.offsetHeight + parseFloat(getComputedStyle(el).marginBottom)
+  const pinnedAt = item.getBoundingClientRect().top
+  const naturalTop = y - window.scrollY
+  // Only move if the card is pinned with others possibly on top (its natural spot is above the viewport slot).
+  if (naturalTop < pinnedAt - 1) window.scrollTo({ top: y - pinnedAt, behavior: 'instant' })
+}
+
+function StackItem({
+  project,
+  index,
+  total,
+  progress,
+  onOpen,
+}: {
+  project: Project
+  index: number
+  total: number
+  progress: MotionValue<number>
+  onOpen: () => void
+}) {
+  const reduce = usePrefersReducedMotion()
+  const depth = total - 1 - index // how many cards will end up on top of this one
+  const range = [index / total, 1]
+  const scale = useTransform(progress, range, [1, 1 - depth * 0.05])
+  const dim = useTransform(progress, range, [0, depth * 0.16])
+  const last = index === total - 1
+
+  return (
+    <li
+      className={`sticky ${last ? '' : 'mb-[14vh]'}`}
+      // Each card pins a little lower than the one before, so the stack's edges peek out.
+      style={{ top: `calc(5.5rem + ${index * 1.1}rem)` }}
+    >
+      <motion.div className="relative origin-top" style={reduce ? undefined : { scale }}>
+        <StackCard project={project} featured={index === 0} onOpen={onOpen} />
+        {!reduce && depth > 0 && (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-2xl bg-ink-950"
+            style={{ opacity: dim }}
+          />
+        )}
+      </motion.div>
+    </li>
+  )
+}
+
+function StackCard({ project, featured, onOpen }: { project: Project; featured: boolean; onOpen: () => void }) {
   return (
     <article
       onPointerMove={trackSpotlight}
-      className="spotlight group overflow-hidden rounded-2xl border border-line bg-ink-900/80"
+      className="spotlight group overflow-hidden rounded-2xl border border-line bg-ink-900 shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.7)]"
       aria-labelledby={`${project.id}-title`}
     >
       <div className="grid lg:grid-cols-12">
-        <div className="relative aspect-[4/3] overflow-hidden sm:aspect-[16/10] lg:col-span-7 lg:aspect-auto lg:min-h-[34rem]">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{ background: 'radial-gradient(ellipse at 50% 50%, rgb(91 111 214 / 0.14), transparent 65%)' }}
-          />
-          {covers[project.cover]()}
-          <p className="pointer-events-none absolute bottom-4 left-5 font-mono text-[0.65rem] tracking-wider text-fg-subtle uppercase">
+        <div className="relative aspect-[16/10] overflow-hidden border-b border-line bg-ink-950/60 lg:col-span-7 lg:aspect-auto lg:min-h-[32rem] lg:border-b-0">
+          {featured && (
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{ background: 'radial-gradient(ellipse at 50% 50%, rgb(91 111 214 / 0.14), transparent 65%)' }}
+            />
+          )}
+          <div className="size-full transition-transform duration-700 ease-aura group-hover:scale-[1.02]">
+            {covers[project.cover]()}
+          </div>
+          <p className="pointer-events-none absolute bottom-4 left-5 hidden font-mono text-[0.65rem] tracking-wider text-fg-subtle uppercase sm:block">
             Interactive illustration<span className="pointer-coarse:hidden"> · move your cursor</span>
           </p>
         </div>
 
-        <div className="relative flex flex-col p-7 sm:p-10 lg:col-span-5 lg:border-l lg:border-line">
-          <div className="flex items-center justify-between">
-            <p className="eyebrow">
-              <span className="text-ember">{project.index}</span> · Flagship project
-            </p>
-          </div>
+        <div className="relative flex flex-col p-6 sm:p-10 lg:col-span-5 lg:border-l lg:border-line">
+          <p className="eyebrow">
+            <span className="text-ember">{project.index}</span> · {featured ? 'Flagship project' : 'Project'}
+          </p>
           <h3
             id={`${project.id}-title`}
-            className="mt-6 pl-[0.1em] font-display text-[clamp(2.4rem,1.7rem+2.6vw,3.9rem)] font-medium leading-none tracking-[0.1em]"
+            className={`mt-5 font-display font-medium leading-none ${
+              featured
+                ? 'pl-[0.1em] text-[clamp(2.4rem,1.7rem+2.6vw,3.9rem)] tracking-[0.1em]'
+                : 'text-[clamp(1.9rem,1.5rem+1.6vw,2.8rem)] tracking-tight'
+            }`}
           >
             {project.title}
           </h3>
           <p className="mt-4 font-mono text-[0.7rem] tracking-[0.2em] text-fg-muted uppercase">{project.category}</p>
-          <p className="mt-6 leading-relaxed text-fg-muted text-pretty">{project.summary}</p>
+          <p className="mt-5 leading-relaxed text-fg-muted text-pretty">{project.summary}</p>
 
           {project.features && (
-            <ul className="mt-8 space-y-2.5 border-t border-line pt-6">
+            <ul className="mt-7 hidden space-y-2.5 border-t border-line pt-6 sm:block">
               {project.features.map((f) => (
                 <li key={f} className="flex gap-3 text-sm text-fg">
                   <span aria-hidden="true" className="mt-2 size-1 shrink-0 rounded-full bg-ember" />
@@ -113,65 +192,15 @@ function FeaturedProject({ project, onOpen }: { project: Project; onOpen: () => 
             </ul>
           )}
 
-          <TechList tech={project.tech} className="mt-8" />
+          <TechList tech={project.tech} className="mt-7" />
 
-          <div className="mt-auto flex flex-wrap items-center gap-3 pt-10">
-            <button
-              type="button"
-              onClick={onOpen}
-              className="btn-ember"
-              aria-haspopup="dialog"
-            >
+          <div className="mt-auto flex flex-wrap items-center gap-3 pt-8">
+            <button type="button" onClick={onOpen} className="btn-ember" aria-haspopup="dialog">
               Project details
               <Plus className="size-4" />
             </button>
             <RepoLink project={project} />
           </div>
-        </div>
-      </div>
-    </article>
-  )
-}
-
-function ProjectCard({ project, wide, onOpen }: { project: Project; wide?: boolean; onOpen: () => void }) {
-  return (
-    <article
-      onPointerMove={trackSpotlight}
-      className={`spotlight group flex h-full overflow-hidden rounded-2xl border border-line bg-ink-900/70 transition-transform duration-500 ease-aura hover:-translate-y-1 ${
-        wide ? 'flex-col md:flex-row' : 'flex-col'
-      }`}
-      aria-labelledby={`${project.id}-title`}
-    >
-      <div
-        className={`relative overflow-hidden border-line bg-ink-950/60 ${
-          wide ? 'aspect-[2/1] border-b md:aspect-auto md:w-7/12 md:border-b-0 md:border-r' : 'aspect-[16/10] border-b'
-        }`}
-      >
-        <div className="size-full transition-transform duration-700 ease-aura group-hover:scale-[1.03]">
-          {covers[project.cover]()}
-        </div>
-      </div>
-
-      <div className={`flex flex-1 flex-col p-7 ${wide ? 'md:p-10' : ''}`}>
-        <p className="eyebrow">
-          <span className="text-ember">{project.index}</span> · {project.category}
-        </p>
-        <h3 id={`${project.id}-title`} className="mt-4 font-display text-2xl font-medium tracking-tight sm:text-3xl">
-          {project.title}
-        </h3>
-        <p className="mt-3 leading-relaxed text-fg-muted text-pretty">{project.summary}</p>
-        <TechList tech={project.tech} className="mt-6" />
-        <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 pt-8">
-          <button
-            type="button"
-            onClick={onOpen}
-            aria-haspopup="dialog"
-            className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] tracking-[0.22em] text-fg uppercase underline-offset-4 hover:underline"
-          >
-            Details
-            <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </button>
-          <RepoLink project={project} subtle />
         </div>
       </div>
     </article>
@@ -190,16 +219,12 @@ function TechList({ tech, className = '' }: { tech: string[]; className?: string
   )
 }
 
-function RepoLink({ project, subtle }: { project: Project; subtle?: boolean }) {
+function RepoLink({ project }: { project: Project }) {
   return (
     <LinkOrPlaceholder
       href={project.repo}
       placeholderLabel={`${project.title} repository link coming soon`}
-      className={
-        subtle
-          ? 'inline-flex items-center gap-1.5 font-mono text-[0.7rem] tracking-[0.22em] text-fg-subtle uppercase hover:text-fg'
-          : 'btn-line'
-      }
+      className="btn-line"
     >
       <GitHubIcon className="size-4" />
       {project.repo ? 'Repository' : 'Repo coming soon'}

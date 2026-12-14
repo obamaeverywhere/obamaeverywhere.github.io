@@ -55,6 +55,7 @@ Tokens are defined in the `@theme` block of `src/index.css`:
 - **Content sheet:** the sections after the hero sit in a wrapper with `-mt-[100svh]`, so they slide up over the hero's final frame.
 - **Readout and rail:** the bottom-left readout shows the current journey stage and appears only while the hero is pinned. The section rail appears only at ≥1280px, where the gutter fits it.
 - **Reduced motion:** with `prefers-reduced-motion`, Lenis and pinning are disabled and the statements render as a static row.
+- **Project stack:** the project cards (`ProjectStack` in `src/components/Projects.tsx`) pin below the nav one after another; each card slides over the previous one, which shrinks and dims. Keyboard focus on a covered card scrolls it back into view.
 - **Always starts at the top:** every load and refresh starts at the top of the hero (`src/main.tsx` turns off scroll restoration and drops any `#section` hash).
 
 ## Structure

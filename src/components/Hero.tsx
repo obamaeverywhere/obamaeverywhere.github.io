@@ -7,7 +7,7 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react'
-import { useRef } from 'react'
+import { useRef, type FocusEvent } from 'react'
 import { site } from '../content/site'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { journeyProgress, stageRanges } from '../lib/journey'
@@ -103,6 +103,7 @@ function JourneyHero() {
         <motion.div
           style={{ opacity: introOpacity, filter: introFilter, y: introY, pointerEvents: introEvents }}
           className="absolute inset-0 flex items-center justify-center px-6 pb-16 pt-24"
+          onFocus={showIntroOnFocus}
         >
           <IntroContent tracking={tracking} />
         </motion.div>
@@ -117,6 +118,7 @@ function JourneyHero() {
         <motion.a
           href="#about"
           style={{ opacity: cue }}
+          onFocus={showIntroOnFocus}
           className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 text-fg-subtle transition-colors hover:text-fg sm:flex"
           aria-label="Skip to About section"
         >
@@ -162,6 +164,16 @@ function Stage({
       </p>
     </motion.li>
   )
+}
+
+/**
+ * The intro (and scroll cue) fade out as the journey scrolls. If keyboard focus
+ * reaches them from further down the page, return to the top so they're visible.
+ */
+function showIntroOnFocus(e: FocusEvent<HTMLElement>) {
+  if ((e.target as HTMLElement).matches(':focus-visible') && window.scrollY > 0) {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
 }
 
 function IntroContent({ tracking }: { tracking?: MotionValue<string> }) {
