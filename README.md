@@ -1,0 +1,120 @@
+# Maheer: Portfolio
+
+Single-page portfolio built with React, TypeScript, Vite, Tailwind CSS v4, Motion, Lenis and Lucide icons.
+
+```bash
+npm install
+npm run dev       # local dev server
+npm run build     # type-check + production build into dist/
+npm run preview   # serve the production build
+```
+
+## Editing content
+
+All copy and links live in `src/content/`. Components hold no text.
+
+| File | What it controls |
+| --- | --- |
+| `src/content/site.ts` | Name, roles, hero copy, the three hero **journey statements**, **email / GitHub / LinkedIn** links and the **handles** shown on the contact buttons, portrait, education, contact copy, nav items, public site URL |
+| `src/content/about.ts` | About heading, paragraphs, areas of interest |
+| `src/content/experience.ts` | Plotline and Gotcha entries (role, description, tags, optional status and URL) |
+| `src/content/projects.ts` | The four projects (summary, features, tech, **repo URL**) |
+| `src/content/skills.ts` | Skill groups |
+
+Any link set to `null` renders as a clearly labelled, non-clickable "coming soon" state. Nothing renders as `href="#"`. Replace `null` with the real value and the UI switches to a working link automatically.
+
+## Placeholders still to fill in
+
+- [ ] `projects[*].repo`: COSMOS, 3-DOF Robotic Arm, Arduino + ROS 2, Mars Outpost
+- [ ] `experience[*].url`: Plotline and Gotcha websites (optional)
+- [ ] `site.url` once the domain is known (turns on canonical, `og:url`, absolute share-image URLs and `sitemap.xml`)
+
+## Portrait
+
+The About section shows `src/assets/portrait.webp`. To change it, replace that file (any `portrait.jpg`, `.jpeg`, `.png` or `.webp` in `src/assets/` is picked up at build time). A 4:5 crop about 1000px tall works best.
+
+## Design system
+
+Tokens are defined in the `@theme` block of `src/index.css`:
+
+- **Base:** void `#08070a`, obsidian `#100e13`, hairlines `#232028`
+- **Text:** snow `#edeae6`, mist `#bfb8c1`, subtle `#8b8491`
+- **Accent:** ember `#e0794f`, used sparingly (section labels, the primary outlined CTA, active states)
+- **Atmosphere:** indigo/teal aurora haze and film grain
+- **Type:** Archivo (display and body) and IBM Plex Mono (uppercase tracked labels), both self-hosted via Fontsource
+- **Components:** `.eyebrow`, `.btn-ember`, `.btn-line`, `.ember-dot`, `.spotlight`
+
+## Scroll journey
+
+- **Smooth scrolling:** Lenis provides inertial scrolling, and in-page anchors are handled by Lenis, respecting each section's `scroll-margin-top`.
+- **Pinned hero:** the hero (`src/components/Hero.tsx`) is 420svh tall with a sticky 100svh stage. Its scroll progress is shared through `src/lib/journey.ts` and drives:
+  - the intro dissolving (the wordmark's tracking widens, then blurs);
+  - three statements that focus in and out (timing in `stageRanges`);
+  - the neural field morphing from a graph (with BFS pulses) into a galaxy and then a lattice, while stars stream by;
+  - the aurora and violet haze.
+- **Content sheet:** the sections after the hero sit in a wrapper with `-mt-[100svh]`, so they slide up over the hero's final frame.
+- **Readout and rail:** the bottom-left readout shows the current journey stage and appears only while the hero is pinned. The section rail appears only at ≥1280px, where the gutter fits it.
+- **Reduced motion:** with `prefers-reduced-motion`, Lenis and pinning are disabled and the statements render as a static row.
+- **Always starts at the top:** every load and refresh starts at the top of the hero (`src/main.tsx` turns off scroll restoration and drops any `#section` hash).
+
+## Structure
+
+```
+src/
+  content/            typed content (edit here)
+  components/
+    Hero, NeuralField pinned scroll journey: wordmark over a graph → galaxy → lattice field (2D canvas)
+    Nav, Hud          top nav with scroll-spy; HUD readout + section rail (real scroll state)
+    About, Portrait, Experience, Projects, ProjectReel, ProjectDialog, Skills, Contact, Footer
+    EffectBoundary    keeps a failing WebGL effect from taking the page down
+    covers/           generative project covers (galaxy, IK arm, serial/ROS graph, Mars map)
+    reactbits/        React Bits components (see below)
+  hooks/              canvas loop (DPR cap, off-screen/tab pause), scroll-spy, pointer
+  lib/journey.ts      shared hero scroll progress + stage timing
+```
+
+The covers are illustrations, not screenshots: the arm cover solves real 2-link inverse kinematics toward the cursor, and the COSMOS cover is a lightweight 2D take on the galaxy, not the 72k-particle shader version.
+
+## React Bits components
+
+Vendored from [React Bits](https://reactbits.dev) into `src/components/reactbits/`, with small local changes (lint fixes, a `<span>` root for BlurText, an `ariaLabel` prop and no third-party default photos for FlexCarousel):
+
+| Component | Where |
+| --- | --- |
+| BlurText | Section headings focus in word by word |
+| DecryptedText | Section labels ("01 · ABOUT") decode on entering view |
+| ClickSpark | Small ember sparks on click, across the page content |
+| FlexCarousel | "Project index" strip under the project cards; selecting a cover opens its details. WebGL via `ogl`, lazy-loaded, with a plain image row when WebGL is unavailable |
+| Heatwave | Warm arcs rising behind the Contact section, reacting to the cursor. WebGL2, lazy-loaded |
+
+The carousel images in `public/covers/` are stills of the site's own cover illustrations.
+
+## SEO
+
+`build/seo.ts` generates search metadata from `src/content/` at build time:
+
+- JSON-LD (schema.org `Person` + `WebSite`) for Maheer Tajwar, linking GitHub and LinkedIn via `sameAs`;
+- a plain-text version of the hero inside `#root` for crawlers that don't run JavaScript (the app replaces it on load);
+- `robots.txt` and `llms.txt`;
+- once `site.url` (or the `SITE_URL` environment variable) is set: `<link rel="canonical">`, `og:url`, absolute share-image URLs and `sitemap.xml`.
+
+After deploying, to get the site found for "Maheer Tajwar":
+
+1. Set `site.url` and rebuild.
+2. Add the site to [Google Search Console](https://search.google.com/search-console) and [Bing Webmaster Tools](https://www.bing.com/webmasters), submit `sitemap.xml`, and request indexing.
+3. Link the site from the GitHub profile (website field and profile README) and the LinkedIn profile (contact info and featured section). Links from profiles Google already trusts are the strongest signal that this site is the same person.
+
+## Security
+
+- No backend, forms, cookies or third-party requests: scripts, fonts and images are all served from the site itself.
+- The production build ships a Content-Security-Policy `<meta>` tag (`vite.config.ts`) that only allows the site's own origin.
+- `public/_headers` sets clickjacking, MIME-sniffing, referrer and permissions headers on Netlify and Cloudflare Pages. On another host, set the same headers in its config.
+- Links only render for `http(s):`, `mailto:` and `#` URLs; external links use `rel="noopener noreferrer"`.
+- The email address is public on the page, so expect some spam.
+
+## Accessibility and performance
+
+- Respects `prefers-reduced-motion`: no smooth scrolling or pinned journey, canvases render a single still frame, and reveal animations are reduced to fades.
+- Skip link, semantic landmarks, keyboard-accessible mobile menu (Escape, focus trap, focus return) and a native `<dialog>` for project details.
+- Canvases cap device pixel ratio and pause when off-screen or when the tab is hidden.
+- Last local Lighthouse run (production preview): Performance 86, Accessibility 100, Best Practices 100, SEO 100, CLS 0. The main cost is JavaScript work at startup (total blocking time about 0.5 s on Lighthouse's throttled CPU).

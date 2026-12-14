@@ -1,0 +1,10 @@
+# Security headers, read by Netlify and Cloudflare Pages (other hosts ignore
+# this file; set the same headers in their config). The Content-Security-Policy
+# itself ships as a <meta> tag in the built index.html.
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), gyroscope=(), accelerometer=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
