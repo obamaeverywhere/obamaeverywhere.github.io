@@ -92,8 +92,8 @@ export function seo(): Plugin {
       if (base) {
         html = html
           // Share images must be absolute URLs. Vite may already have prefixed the base path.
-          .replace(/(property="og:image" content=")[^"]*og\.png/, `$1${base}/og.png`)
-          .replace(/(name="twitter:image" content=")[^"]*og\.png/, `$1${base}/og.png`)
+          .replace(/(property="og:image" content=")[^"]*og-card\.png/, `$1${base}/og-card.png`)
+          .replace(/(name="twitter:image" content=")[^"]*og-card\.png/, `$1${base}/og-card.png`)
       }
       return {
         html,
