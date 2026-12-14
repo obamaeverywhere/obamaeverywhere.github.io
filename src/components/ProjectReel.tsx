@@ -30,14 +30,12 @@ const items = projects.map((p) => ({
  */
 export function ProjectReel({ onOpen }: { onOpen: (project: Project) => void }) {
   const [webgl] = useState(() => supportsWebGL())
-  // Not shown on phones: it repeats the project list right above it, and the
-  // strip is too narrow to read well (this also skips its WebGL there).
+  // Phones get a shorter strip with larger cards and tighter spacing.
   const [compact] = useState(isCompactViewport)
   const fallback = <StaticReel onOpen={onOpen} />
-  if (compact) return null
 
   return (
-    <Reveal className="mt-24">
+    <Reveal className="mt-16 sm:mt-24">
       <div className="flex flex-wrap items-baseline justify-between gap-4 border-t border-line pt-8">
         <p className="eyebrow text-fg-muted">Project index</p>
         <p className="eyebrow text-fg-subtle">
@@ -48,14 +46,14 @@ export function ProjectReel({ onOpen }: { onOpen: (project: Project) => void }) 
       {!webgl ? (
         fallback
       ) : (
-        <div className="relative mt-6 h-[28rem]">
+        <div className="relative mt-6 h-[24rem] sm:h-[28rem]">
           <EffectBoundary fallback={fallback}>
             <Suspense fallback={<div className="h-full w-full" aria-hidden="true" />}>
               <FlexCarousel
                 items={items}
                 ariaLabel="Project covers"
-                cardHeight={0.55}
-                gap={28}
+                cardHeight={compact ? 0.52 : 0.55}
+                gap={compact ? 16 : 28}
                 radius={16}
                 fit="landscape"
                 focusOnClick={false}
