@@ -1,8 +1,9 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { projects, type Project } from '../content/projects'
 import { isCompactViewport } from '../lib/device'
 import { supportsWebGL } from '../lib/webgl'
 import { EffectBoundary } from './EffectBoundary'
+import { useWebGLRecovery } from '../hooks/useWebGLRecovery'
 import { Reveal } from './Reveal'
 
 /** React Bits FlexCarousel (WebGL via ogl), loaded only when this section renders. */
@@ -33,6 +34,10 @@ export function ProjectReel({ onOpen }: { onOpen: (project: Project) => void }) 
   // Phones get a shorter strip with larger cards and tighter spacing.
   const [compact] = useState(isCompactViewport)
   const fallback = <StaticReel onOpen={onOpen} />
+  // Rebuild the carousel if the browser drops its WebGL context; after a few
+  // tries, fall back to the static covers.
+  const box = useRef<HTMLDivElement>(null)
+  const { generation, failed } = useWebGLRecovery(box)
 
   return (
     <Reveal className="mt-16 sm:mt-24">
@@ -43,13 +48,14 @@ export function ProjectReel({ onOpen }: { onOpen: (project: Project) => void }) 
           Select a cover for details
         </p>
       </div>
-      {!webgl ? (
+      {!webgl || failed ? (
         fallback
       ) : (
-        <div className="relative mt-6 h-[24rem] sm:h-[28rem]">
+        <div ref={box} className="relative mt-6 h-[24rem] sm:h-[28rem]">
           <EffectBoundary fallback={fallback}>
             <Suspense fallback={<div className="h-full w-full" aria-hidden="true" />}>
               <FlexCarousel
+                key={generation}
                 items={items}
                 ariaLabel="Project covers"
                 cardHeight={compact ? 0.52 : 0.55}

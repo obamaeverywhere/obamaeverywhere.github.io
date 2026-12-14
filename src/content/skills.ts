@@ -27,17 +27,4 @@ export const skills: SkillGroup[] = [
     note: 'Tooling',
     items: ['Git', 'GitHub', 'Flutter', 'Linux', 'Vite', 'WebSockets'],
   },
-  {
-    title: 'Computer Science',
-    note: 'Foundations',
-    items: [
-      'Data Structures',
-      'Algorithms',
-      'Graph Theory',
-      'DFS',
-      'BFS',
-      'Topological Sorting',
-      'Shortest Paths',
-    ],
-  },
 ]

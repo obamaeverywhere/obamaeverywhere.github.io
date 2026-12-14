@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { site } from '../content/site'
 import { supportsWebGL } from '../lib/webgl'
 import { EffectBoundary } from './EffectBoundary'
+import { useWebGLRecovery } from '../hooks/useWebGLRecovery'
 
 const Lanyard = lazy(() => import('./reactbits/Lanyard'))
 
@@ -25,7 +26,7 @@ export function Portrait({ className = 'mb-10' }: { className?: string }) {
     <figure className={className}>
       {webgl ? (
         <EffectBoundary fallback={photo} onError={() => setBadgeFailed(true)}>
-          <Badge src={src} />
+          {badgeFailed ? photo : <Badge src={src} onFail={() => setBadgeFailed(true)} />}
         </EffectBoundary>
       ) : (
         photo
@@ -61,10 +62,15 @@ function StaticPhoto({ src }: { src: string }) {
  * The 3D badge. It mounts only when the section is about to scroll into view,
  * so three.js isn't downloaded up front and the drop-in plays when it's seen.
  */
-function Badge({ src }: { src: string }) {
+function Badge({ src, onFail }: { src: string; onFail: () => void }) {
   const { portrait } = site
   const ref = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false)
+  // Rebuild the badge if the browser drops its WebGL context; give up after a few tries.
+  const { generation, failed } = useWebGLRecovery(ref)
+  useEffect(() => {
+    if (failed) onFail()
+  }, [failed, onFail])
 
   useEffect(() => {
     const el = ref.current
@@ -94,6 +100,7 @@ function Badge({ src }: { src: string }) {
       {near && (
         <Suspense fallback={null}>
           <Lanyard
+            key={generation}
             frontImage={src}
             backImage={`${import.meta.env.BASE_URL}avatar.webp`}
             orientation="landscape"
