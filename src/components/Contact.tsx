@@ -11,6 +11,31 @@ import { SectionLabel } from './SectionHeading'
 /** React Bits Heatwave (WebGL2), split out of the main bundle. */
 const Heatwave = lazy(() => import('./reactbits/Heatwave'))
 
+const DESKTOP_HEAT = {
+  spacing: 1.15,
+  spread: 1.6,
+  heat: 0.9,
+  fill: 0.2,
+  haze: 0.3,
+  grain: 0.15,
+  fade: 0.4,
+  opacity: 0.4,
+  mouseStrength: 0.8,
+}
+
+/** Phones: the section is tall and narrow, with text over most of it. */
+const PHONE_HEAT = {
+  spacing: 1.4,
+  spread: 1.2,
+  heat: 0.85,
+  fill: 0.15,
+  haze: 0.25,
+  grain: 0.12,
+  fade: 0.55,
+  opacity: 0.34,
+  mouseStrength: 1.2,
+}
+
 export function Contact() {
   const { contact, links } = site
   const [compact] = useState(isCompactViewport)
@@ -19,30 +44,24 @@ export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden py-28 sm:py-40">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        {/* Heat rising from the bottom edge, warming around the cursor. */}
-        {/* Phones keep just the soft horizon glow below; the arcs crowd the text there. */}
-        {!compact && (
+        {/* Heat rising from the bottom edge. It warms around the cursor, or
+            under a finger on touch screens; tapping the background sends a wave.
+            Phones: a shorter area behind the headline (the arcs scale with the
+            canvas height, so a tall narrow canvas flattens them into bands),
+            fading out at its lower edge before the buttons and links. */}
+        <div className="absolute inset-x-0 top-0 h-[34rem] [mask-image:linear-gradient(to_bottom,black_62%,transparent)] sm:inset-0 sm:h-auto sm:[mask-image:none]">
           <EffectBoundary>
             <Suspense fallback={null}>
               <Heatwave
                 source="bottom"
                 colors={['#2a1f5c', '#5b6fd6', '#8c7ad9', '#e0794f', '#f2b48c']}
-                spacing={1.15}
-                spread={1.6}
-                heat={0.9}
-                fill={0.2}
-                haze={0.3}
-                grain={0.15}
-                fade={0.4}
-                // Render at 1x on touch devices (tablets).
-                opacity={0.4}
+                {...(compact ? PHONE_HEAT : DESKTOP_HEAT)}
+                // Touch screens are high-density; 1x keeps the shader cheap there.
                 dpr={coarse ? 1 : undefined}
-                mouseStrength={0.8}
-                className="absolute inset-0"
               />
             </Suspense>
           </EffectBoundary>
-        )}
+        </div>
         {/* Aurora horizon */}
         <div
           className="aurora-b absolute -bottom-1/3 left-1/2 h-[80%] w-[120%] -translate-x-1/2 rounded-[50%]"

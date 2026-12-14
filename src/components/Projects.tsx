@@ -12,7 +12,6 @@ import { ProjectDialog } from './ProjectDialog'
 import { ProjectReel } from './ProjectReel'
 import { Reveal } from './Reveal'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
-import { isCompactViewport } from '../lib/device'
 import { SectionHeading } from './SectionHeading'
 
 const covers: Record<CoverKind, () => ReactNode> = {
@@ -114,10 +113,7 @@ function StackItem({
   progress: MotionValue<number>
   onOpen: () => void
 }) {
-  // Phones get a plain list: cards there are nearly a screen tall, so stacking
-  // mostly hides content. The stack (and its scaling) starts at the sm breakpoint.
-  const [compact] = useState(isCompactViewport)
-  const reduce = usePrefersReducedMotion() || compact
+  const reduce = usePrefersReducedMotion()
   const depth = total - 1 - index // how many cards will end up on top of this one
   const range = [index / total, 1]
   const scale = useTransform(progress, range, [1, 1 - depth * 0.05])
@@ -139,7 +135,7 @@ function StackItem({
     <li
       ref={ref}
       data-stack-item
-      className={`sm:sticky ${last ? '' : 'mb-6 sm:mb-[14vh]'}`}
+      className={`sticky ${last ? '' : 'mb-[10vh] sm:mb-[14vh]'}`}
       // Each card pins a little lower than the one before, so the stack's edges peek out.
       style={{ top: `calc(5.5rem + ${index * 1.1}rem)` }}
     >

@@ -64,6 +64,9 @@ export const site = {
    */
   portrait: {
     src: 'maheer-tajwar.webp' as string | null,
+    /** Pixel size of the file, so the page reserves the right space before it loads. */
+    width: 1004,
+    height: 742,
     alt: 'Portrait of Maheer Tajwar',
   },
 
