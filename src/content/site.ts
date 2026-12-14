@@ -74,7 +74,7 @@ export const site = {
    * Google Search Console "HTML tag" verification code: just the content value,
    * e.g. 'AbC123...'. Leave null until you have one.
    */
-  googleSiteVerification: null as string | null,
+  googleSiteVerification: 'lDzqS7r89fPkt13v7NUhECizS0nygkNufdLd5CFGsPw' as string | null,
 
   education: {
     degree: 'BSc in Computer Science and Engineering',
