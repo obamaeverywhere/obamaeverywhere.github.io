@@ -117,7 +117,7 @@ function JourneyHero() {
         {/* Intro */}
         <motion.div
           style={{ opacity: introOpacity, filter: introFilter, y: introY, pointerEvents: introEvents }}
-          className="absolute inset-0 flex items-center justify-center px-6 pb-16 pt-24"
+          className="absolute inset-0 flex items-center justify-center px-6 pb-16 pt-24 short:pb-6 short:pt-20 tiny:pb-2 tiny:pt-[4.5rem]"
           onFocus={showIntroOnFocus}
         >
           {/* Phones: a soft dark pool behind the text keeps it readable over the field. */}
@@ -139,7 +139,7 @@ function JourneyHero() {
           href="#about"
           style={{ opacity: cue }}
           onFocus={showIntroOnFocus}
-          className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 text-fg-subtle transition-colors hover:text-fg sm:bottom-8"
+          className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3 text-fg-subtle transition-colors hover:text-fg short:hidden sm:bottom-8"
           aria-label="Skip to About section"
         >
           <span className="eyebrow">Scroll</span>
@@ -204,13 +204,13 @@ function IntroContent({ tracking }: { tracking?: MotionValue<string> }) {
         <motion.span
           {...rise(0.15)}
           style={tracking ? { letterSpacing: tracking, paddingLeft: tracking } : undefined}
-          className="block pl-[0.22em] font-display text-wordmark font-medium tracking-[0.22em] text-fg uppercase [text-shadow:0_2px_40px_rgb(8_7_10/0.6)]"
+          className="block pl-[0.22em] font-display text-wordmark font-medium tiny:text-[clamp(2.6rem,14svh,10rem)] tracking-[0.22em] text-fg uppercase [text-shadow:0_2px_40px_rgb(8_7_10/0.6)]"
         >
           {site.name}
         </motion.span>
         <motion.span
           {...rise(0.3)}
-          className="eyebrow mt-5 block text-fg-muted [text-shadow:0_1px_14px_rgb(8_7_10),0_0_4px_rgb(8_7_10)] sm:tracking-[0.5em]"
+          className="eyebrow mt-5 block text-fg-muted short:mt-3 tiny:mt-2 [text-shadow:0_1px_14px_rgb(8_7_10),0_0_4px_rgb(8_7_10)] sm:tracking-[0.5em]"
         >
           {site.roles.slice(1, 4).map((role, i) => (
             <span key={role} className={i === 2 ? 'hidden sm:inline' : ''}>
@@ -221,7 +221,7 @@ function IntroContent({ tracking }: { tracking?: MotionValue<string> }) {
         </motion.span>
         <motion.span
           {...rise(0.45)}
-          className="mt-10 block font-display text-[clamp(1.45rem,1.1rem+1.4vw,2.3rem)] leading-[1.15] font-medium tracking-[-0.025em] text-balance text-fg [text-shadow:0_2px_30px_rgb(8_7_10/0.8)]"
+          className="mt-10 block font-display text-[clamp(1.45rem,1.1rem+1.4vw,2.3rem)] short:mt-5 tiny:mt-3 tiny:text-[1.35rem] leading-[1.15] font-medium tracking-[-0.025em] text-balance text-fg [text-shadow:0_2px_30px_rgb(8_7_10/0.8)]"
         >
           {hero.headline[0]} <span className="text-fg-muted">{hero.headline[1]}</span>
         </motion.span>
@@ -229,14 +229,14 @@ function IntroContent({ tracking }: { tracking?: MotionValue<string> }) {
 
       <motion.p
         {...rise(0.6)}
-        className="mt-6 max-w-[21rem] text-[0.95rem] leading-relaxed text-fg-muted text-pretty [text-shadow:0_1px_20px_rgb(8_7_10/0.9)] sm:max-w-lg sm:text-base"
+        className="mt-6 max-w-[21rem] text-[0.95rem] short:mt-3 leading-relaxed text-fg-muted text-pretty [text-shadow:0_1px_20px_rgb(8_7_10/0.9)] sm:max-w-lg sm:text-base"
       >
         {hero.intro}
       </motion.p>
 
       <motion.div
         {...rise(0.75)}
-        className="mt-9 grid w-full max-w-sm grid-cols-2 gap-3 sm:mt-10 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center"
+        className="mt-9 grid w-full max-w-sm grid-cols-2 gap-3 short:mt-5 sm:mt-10 sm:short:mt-5 sm:flex sm:w-auto sm:max-w-none sm:flex-wrap sm:items-center sm:justify-center"
       >
         <Magnetic>
           <a
@@ -258,7 +258,7 @@ function IntroContent({ tracking }: { tracking?: MotionValue<string> }) {
         </Magnetic>
       </motion.div>
 
-      <motion.div {...rise(0.85)} className="mt-6 flex items-center gap-1">
+      <motion.div {...rise(0.85)} className="mt-6 flex items-center gap-1 short:mt-2">
         <LinkOrPlaceholder
           href={links.github}
           placeholderLabel="GitHub profile link coming soon"

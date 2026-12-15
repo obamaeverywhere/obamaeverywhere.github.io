@@ -75,7 +75,7 @@ export function Contact() {
 
       <div className="mx-auto max-w-6xl px-6">
         <Reveal className="text-center">
-          <SectionLabel index="05" label="Contact" center />
+          <SectionLabel index="06" label="Contact" center />
           <h2
             id="contact-title"
             className="mx-auto mt-8 max-w-5xl font-display text-display-lg font-medium text-balance"

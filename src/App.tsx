@@ -8,6 +8,7 @@ import { Experience } from './components/Experience'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
 import { Hud } from './components/Hud'
+import { Life } from './components/Life'
 import { Nav } from './components/Nav'
 import { Projects } from './components/Projects'
 import ClickSpark from './components/reactbits/ClickSpark'
@@ -71,6 +72,7 @@ export default function App() {
             <Experience />
             <Projects />
             <Skills />
+            <Life />
             <Contact />
           </div>
         </main>

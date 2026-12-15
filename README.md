@@ -67,7 +67,8 @@ src/
   components/
     Hero, MachineSystem pinned scroll journey: computer builds itself → code on its screen → running system (2D canvas)
     Nav, Hud          top nav with scroll-spy; HUD readout + section rail (real scroll state)
-    About, Portrait, Experience, Projects, ProjectReel, ProjectDialog, Skills, Contact, Footer
+    About, Portrait, Experience, Projects, ProjectDialog, Skills, Contact, Footer
+    Life, TravelGallery  "Beyond code": table tennis and outdoors notes, travel photo carousel
     EffectBoundary    keeps a failing WebGL effect from taking the page down
     covers/           generative project covers (galaxy, IK arm, serial/ROS graph, Mars map)
     reactbits/        React Bits components (see below)
@@ -79,18 +80,18 @@ The covers are illustrations, not screenshots: the arm cover solves real 2-link 
 
 ## React Bits components
 
-Vendored from [React Bits](https://reactbits.dev) into `src/components/reactbits/`, with small local changes (lint fixes, a `<span>` root for BlurText, an `ariaLabel` prop and no third-party default photos for FlexCarousel):
+Vendored from [React Bits](https://reactbits.dev) into `src/components/reactbits/`, with small local changes (lint fixes, a `<span>` root for BlurText, an `ariaLabel` prop, no third-party sample photos, required `items` for CircularCarousel):
 
 | Component | Where |
 | --- | --- |
 | BlurText | Section headings focus in word by word |
 | DecryptedText | Section labels ("01 · ABOUT") decode on entering view |
 | ClickSpark | Small ember sparks on click, across the page content |
-| FlexCarousel | "Project index" strip under the project cards; selecting a cover opens its details. WebGL via `ogl`, lazy-loaded, with a plain image row when WebGL is unavailable |
+| CircularCarousel | "From my gallery" in the Beyond code section: travel photos on a slowly turning 3D ring. Hovering lifts a card slightly; clicking, tapping or Enter opens the whole uncropped photo (close with ×, Esc or a click outside). Zoomed in on phones (local `zoom` prop) and idles once settled. Vertical swipes still scroll the page. Loaded only near the screen; no third-party sample photos |
 | Heatwave | Warm arcs rising behind the Contact section, reacting to the cursor. WebGL2, lazy-loaded |
 | Lanyard | The portrait as a 3D badge on a swinging strap, in About (desktop and phones). three.js, loaded only when About is near the screen |
 
-The carousel images in `public/covers/` are stills of the site's own cover illustrations.
+The gallery photos in `public/travel/` are Maheer's own, resized to WebP with all metadata (including any location) stripped. To change them, replace the files and edit `gallery` in `src/content/life.ts`.
 
 ## SEO
 

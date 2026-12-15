@@ -9,7 +9,6 @@ import { SerialCover } from './covers/SerialCover'
 import { GitHubIcon } from './Icons'
 import { LinkOrPlaceholder } from './LinkOrPlaceholder'
 import { ProjectDialog } from './ProjectDialog'
-import { ProjectReel } from './ProjectReel'
 import { Reveal } from './Reveal'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { SectionHeading } from './SectionHeading'
@@ -45,8 +44,6 @@ export function Projects() {
         </div>
 
         <ProjectStack onOpen={setOpen} />
-
-        <ProjectReel onOpen={setOpen} />
       </div>
 
       <ProjectDialog project={open} onClose={() => setOpen(null)} />

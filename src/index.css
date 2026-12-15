@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Short windows (a laptop with DevTools open, a phone on its side): the hero tightens up. */
+@custom-variant short (@media (max-height: 44rem));
+@custom-variant tiny (@media (max-height: 28rem));
+
 /* ─────────────────────────────────────────────────────────────
    Design tokens — warm-void base, flat off-white type, mono labels,
    one ember accent, aurora haze. Visual language modelled on the
@@ -36,7 +40,7 @@
 
   --ease-aura: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --text-wordmark: clamp(3.4rem, 1rem + 11vw, 10rem);
+  --text-wordmark: clamp(3.4rem, min(1rem + 11vw, 18svh), 10rem);
   --text-wordmark--line-height: 0.9;
   --text-display-xl: clamp(2.6rem, 1.5rem + 4.6vw, 5.6rem);
   --text-display-xl--line-height: 0.98;
@@ -251,6 +255,15 @@ dialog.project-dialog::backdrop {
 dialog.project-dialog[open] {
   animation: dialog-in 420ms var(--ease-aura);
 }
+@keyframes gallery-open {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @keyframes dialog-in {
   from { opacity: 0; transform: translateY(16px) scale(0.98); }
   to { opacity: 1; transform: none; }
