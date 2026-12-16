@@ -1,4 +1,4 @@
-export type CoverKind = 'galaxy' | 'arm' | 'serial' | 'mars'
+export type CoverKind = 'galaxy' | 'arm' | 'serial' | 'mars' | 'puzzle'
 
 export type Project = {
   id: string
@@ -10,6 +10,8 @@ export type Project = {
   tech: string[]
   /** Repository URL. `null` hides the repository button. */
   repo: string | null
+  /** Live, playable version. Omit when there is none. */
+  live?: string
   cover: CoverKind
   featured?: boolean
 }
@@ -68,5 +70,23 @@ export const projects: Project[] = [
     tech: ['Flutter', 'Dart', 'NASA data exploration'],
     repo: null,
     cover: 'mars',
+  },
+  {
+    id: 'gesture-puzzle',
+    index: '05',
+    title: 'Gesture Puzzle',
+    category: 'Computer Vision / Game Development',
+    summary:
+      'A webcam puzzle game. Show an open palm to take a selfie, then rebuild the shuffled photo by pinching tiles and dragging them in mid-air.',
+    features: [
+      'Hand tracking with MediaPipe',
+      'Pinch, fist, palm and thumbs-up gestures',
+      'Classic and jigsaw modes, four difficulties',
+      'Browser version that runs on the device',
+    ],
+    tech: ['Python', 'OpenCV', 'MediaPipe', 'pygame-ce', 'JavaScript', 'WebAssembly'],
+    repo: 'https://github.com/obamaeverywhere/PuzzleGame',
+    live: 'https://obamaeverywhere.github.io/PuzzleGame/',
+    cover: 'puzzle',
   },
 ]

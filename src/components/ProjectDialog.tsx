@@ -78,13 +78,21 @@ export function ProjectDialog({ project, onClose }: Props) {
           <div className="hairline mt-10" />
 
           <div className="mt-6 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
-            {project.repo && (
-              <LinkOrPlaceholder href={project.repo} placeholderLabel="" className="btn-line">
-                <GitHubIcon className="size-4" />
-                View repository
-                <ArrowUpRight className="size-4" />
-              </LinkOrPlaceholder>
-            )}
+            <div className="flex flex-wrap gap-3">
+              {project.live && (
+                <LinkOrPlaceholder href={project.live} placeholderLabel="" className="btn-ember">
+                  Play it
+                  <ArrowUpRight className="size-4" />
+                </LinkOrPlaceholder>
+              )}
+              {project.repo && (
+                <LinkOrPlaceholder href={project.repo} placeholderLabel="" className="btn-line">
+                  <GitHubIcon className="size-4" />
+                  View repository
+                  <ArrowUpRight className="size-4" />
+                </LinkOrPlaceholder>
+              )}
+            </div>
             <button
               type="button"
               onClick={() => ref.current?.close()}

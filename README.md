@@ -18,14 +18,14 @@ All copy and links live in `src/content/`. Components hold no text.
 | `src/content/site.ts` | Name, roles, hero copy, the three hero **journey statements**, **email / GitHub / LinkedIn** links and the **handles** shown on the contact buttons, portrait, education, contact copy, nav items, public site URL |
 | `src/content/about.ts` | About heading, paragraphs, areas of interest |
 | `src/content/experience.ts` | Plotline and Gotcha entries (role, description, tags, optional status and URL) |
-| `src/content/projects.ts` | The four projects (summary, features, tech, **repo URL**) |
+| `src/content/projects.ts` | The five projects (summary, features, tech, **repo URL**, optional `live` link shown as "Play it") |
 | `src/content/skills.ts` | Skill groups |
 
 Any link set to `null` renders as a clearly labelled, non-clickable "coming soon" state. Nothing renders as `href="#"`. Replace `null` with the real value and the UI switches to a working link automatically.
 
 ## Placeholders still to fill in
 
-- [ ] `projects[*].repo`: COSMOS, 3-DOF Robotic Arm, Arduino + ROS 2, Mars Outpost
+- [ ] `projects[*].repo`: 3-DOF Robotic Arm, Arduino + ROS 2, Mars Outpost
 - [ ] `experience[*].url`: Plotline and Gotcha websites (optional)
 - [ ] `site.url` once the domain is known (turns on canonical, `og:url`, absolute share-image URLs and `sitemap.xml`)
 
@@ -70,7 +70,7 @@ src/
     About, Portrait, Experience, Projects, ProjectDialog, Skills, Contact, Footer
     Life, TravelGallery  "Beyond code": table tennis and outdoors notes, travel photo carousel
     EffectBoundary    keeps a failing WebGL effect from taking the page down
-    covers/           generative project covers (galaxy, IK arm, serial/ROS graph, Mars map)
+    covers/           generative project covers (galaxy, IK arm, serial/ROS graph, Mars map, gesture puzzle)
     reactbits/        React Bits components (see below)
   hooks/              canvas loop (DPR cap, off-screen/tab pause), scroll-spy, pointer
   lib/journey.ts      shared hero scroll progress + stage timing

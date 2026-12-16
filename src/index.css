@@ -216,6 +216,59 @@
 .aurora-a { animation: aurora-drift-a 24s var(--ease-aura) infinite; }
 .aurora-b { animation: aurora-drift-b 30s var(--ease-aura) infinite; }
 
+/* Gesture Puzzle cover: a tile carried into its slot, on a 6s loop.
+   Without motion it shows the finished puzzle. */
+.puzzle-flash,
+.puzzle-count-a {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .puzzle-drag {
+    animation: puzzle-drag 6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+  .puzzle-flash {
+    animation: puzzle-flash 6s ease-out infinite;
+  }
+  .puzzle-count-a {
+    animation: puzzle-count-a 6s step-end infinite;
+  }
+  .puzzle-count-b {
+    animation: puzzle-count-b 6s step-end infinite;
+  }
+  .puzzle-bar {
+    transform-box: fill-box;
+    transform-origin: left;
+    animation: puzzle-bar 6s ease-out infinite;
+  }
+}
+@keyframes puzzle-drag {
+  0%, 12% { transform: translate(60px, 0px); opacity: 1; }
+  55%, 88% { transform: translate(0, 0); opacity: 1; }
+  94% { transform: translate(0, 0); opacity: 0; }
+  95% { transform: translate(60px, 0px); opacity: 0; }
+  100% { transform: translate(60px, 0px); opacity: 1; }
+}
+@keyframes puzzle-flash {
+  0%, 55% { opacity: 0; }
+  58% { opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+@keyframes puzzle-count-a {
+  0% { opacity: 1; }
+  56% { opacity: 0; }
+  94% { opacity: 1; }
+}
+@keyframes puzzle-count-b {
+  0% { opacity: 0; }
+  56% { opacity: 1; }
+  94% { opacity: 0; }
+}
+@keyframes puzzle-bar {
+  0%, 55% { transform: scaleX(0.889); }
+  60%, 92% { transform: scaleX(1); }
+  96%, 100% { transform: scaleX(0.889); }
+}
+
 @keyframes dash-flow {
   to { stroke-dashoffset: -40; }
 }

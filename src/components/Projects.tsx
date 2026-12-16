@@ -1,10 +1,11 @@
-import { Plus } from 'lucide-react'
+import { ArrowUpRight, Plus } from 'lucide-react'
 import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from 'react'
 import { projects, projectsHeading, type CoverKind, type Project } from '../content/projects'
 import { ArmCover } from './covers/ArmCover'
 import { GalaxyCover } from './covers/GalaxyCover'
 import { MarsCover } from './covers/MarsCover'
+import { PuzzleCover } from './covers/PuzzleCover'
 import { SerialCover } from './covers/SerialCover'
 import { GitHubIcon } from './Icons'
 import { LinkOrPlaceholder } from './LinkOrPlaceholder'
@@ -18,6 +19,7 @@ const covers: Record<CoverKind, () => ReactNode> = {
   arm: () => <ArmCover />,
   serial: () => <SerialCover />,
   mars: () => <MarsCover />,
+  puzzle: () => <PuzzleCover />,
 }
 
 /** Updates CSS vars used by the .spotlight border glow. */
@@ -209,6 +211,7 @@ function StackCard({ project, featured, onOpen }: { project: Project; featured: 
               Project details
               <Plus className="size-4" />
             </button>
+            <LiveLink project={project} />
             <RepoLink project={project} />
           </div>
         </div>
@@ -229,13 +232,32 @@ function TechList({ tech, className = '' }: { tech: string[]; className?: string
   )
 }
 
+/** Lets "Play it" and "Repository" share one row on phones. */
+const COMPACT_ON_PHONES = 'max-sm:px-4 max-sm:tracking-[0.14em]'
+
+/** "Play it" button for projects with a live version. */
+function LiveLink({ project }: { project: Project }) {
+  if (!project.live) return null
+  return (
+    <LinkOrPlaceholder href={project.live} placeholderLabel="" className={`btn-line ${COMPACT_ON_PHONES}`}>
+      Play it
+      <ArrowUpRight className="size-4" />
+    </LinkOrPlaceholder>
+  )
+}
+
 /** Repository button; nothing is shown for projects without a repo link. */
 function RepoLink({ project }: { project: Project }) {
   if (!project.repo) return null
   return (
-    <LinkOrPlaceholder href={project.repo} placeholderLabel="" className="btn-line">
+    <LinkOrPlaceholder
+      href={project.repo}
+      placeholderLabel=""
+      className={`btn-line ${project.live ? COMPACT_ON_PHONES : ''}`}
+    >
       <GitHubIcon className="size-4" />
-      Repository
+      {/* On the narrowest phones a project with "Play it" keeps just the icon, so both fit on one row. */}
+      <span className={project.live ? 'max-[379px]:sr-only' : undefined}>Repository</span>
     </LinkOrPlaceholder>
   )
 }
