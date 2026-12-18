@@ -20,6 +20,14 @@ const esc = (s: string) =>
 const base = (process.env.SITE_URL || site.url)?.replace(/\/+$/, '') || null
 const abs = (path: string) => (base ? `${base}${path}` : path)
 
+/**
+ * Other pages of this GitHub Pages domain, published from their own
+ * repositories, that should also be in sitemap.xml so search engines find them.
+ */
+const otherPages = [
+  'https://obamaeverywhere.github.io/I-wanna-Slap/', // KOSHAY DE! (browser game)
+]
+
 function jsonLd() {
   const sameAs = [site.links.github, site.links.linkedin, site.links.instagram].filter(Boolean)
   const person = {
@@ -129,7 +137,7 @@ export function seo(): Plugin {
           source: `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${base}/</loc><lastmod>${today}</lastmod></url>
-</urlset>
+${otherPages.map((u) => `  <url><loc>${esc(u)}</loc></url>\n`).join('')}</urlset>
 `,
         })
       }
